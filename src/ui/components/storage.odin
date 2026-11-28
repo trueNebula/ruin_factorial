@@ -24,13 +24,14 @@ Storage :: proc(
 	mouseButton = nil
 	rows := len(props.slots) / 10
 	if len(props.slots) % 10 != 0 do rows += 1
-	storageHeight := f32(17 * rows + 5) * 2
+	maxStorageHeight := f32(17 * 10 + 5) * 2
+	storageHeight := min(f32(17 * rows + 5) * 2, maxStorageHeight)
 
 	if ui.Root(
 		uiMan,
 		"storage",
 		.MENU,
-		ui.Screen{placement = {target = core.TC, pivot = core.TC, offset = {0, 0}}},
+		ui.Screen{placement = {target = core.CC, pivot = core.CC, offset = {0, 0}}},
 	) {
 		if ui.Box(
 			uiMan,
