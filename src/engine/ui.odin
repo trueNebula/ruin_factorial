@@ -44,6 +44,8 @@ buildGameUi :: proc(engine: ^Engine) {
 		slots := inventory.slots[0:10]
 		components.Hotbar(engine.uiManager, engine.repo, {slots = slots})
 	case .INVENTORY:
+		inventoryRecipes := engine.repo.recipesBySource[.INVENTORY]
+
 		clickedSlotIdx, mouseButton := components.Inventory(
 			engine.uiManager,
 			engine.repo,

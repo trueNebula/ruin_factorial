@@ -36,10 +36,12 @@ NoneBlockDef :: BlockDef {
 }
 
 RecipeDef :: struct {
-	key:    string,
-	input:  []core.KeyedItem,
-	output: []core.KeyedItem,
-	source: core.RecipeSource,
+	key:      string,
+	input:    []core.KeyedItem,
+	output:   []core.KeyedItem,
+	source:   core.RecipeSource,
+	duration: f32,
+	recipe:   core.Recipe, // resolved on read
 }
 
 KeyedItem2Item :: proc(repo: ^Repository, keyedItem: ^core.KeyedItem) -> core.Item {
@@ -47,4 +49,33 @@ KeyedItem2Item :: proc(repo: ^Repository, keyedItem: ^core.KeyedItem) -> core.It
 	if err do return {}
 
 	return {id = id, count = keyedItem.count}
+}
+
+@(private)
+resolveRecipeItems :: proc(repo: ^Repository, def: ^RecipeDef) {
+	input := make([dynamic]core.Item, allocator(repo))
+	output := make([dynamic]core.Item, allocator(repo))
+
+	for &i in def.input {
+		append(&input, KeyedItem2Item(repo, &i))
+	}
+	for &i in def.output {
+		append(&output, KeyedItem2Item(repo, &i))
+	}
+
+	recipe := core.Recipe {
+		input    = input[:],
+		output   = output[:],
+		source   = def.source,
+		duration = def.duration,
+	}
+	def.recipe = recipe
+}
+
+@(private)
+sortRecipeBySource :: proc(repo: ^Repository, def: ^RecipeDef) {
+	if def.source not_in repo.recipesBySource {
+		repo.recipesBySource[def.source] = make([dynamic]^RecipeDef, allocator(repo))
+	}
+	append(&repo.recipesBySource[def.source], def)
 }

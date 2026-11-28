@@ -7,10 +7,11 @@ import "src:core"
 import "src:log"
 
 Repository :: struct {
-	arena:   virtual.Arena,
-	items:   Registry(ItemDef, core.ItemId),
-	blocks:  Registry(BlockDef, core.BlockId),
-	recipes: Registry(RecipeDef, core.RecipeId),
+	arena:           virtual.Arena,
+	items:           Registry(ItemDef, core.ItemId),
+	blocks:          Registry(BlockDef, core.BlockId),
+	recipes:         Registry(RecipeDef, core.RecipeId),
+	recipesBySource: RecipesBySource,
 }
 
 Registry :: struct($Def: typeid, $Id: typeid) {
@@ -18,12 +19,24 @@ Registry :: struct($Def: typeid, $Id: typeid) {
 	byKey: map[string]Id,
 }
 
+@(private)
+RecipesBySource :: map[core.RecipeSource][dynamic]^RecipeDef
+
 MakeRepository :: proc() -> Repository {
 	return {
 		items = Registry(ItemDef, core.ItemId) {
 			defs = make([dynamic]ItemDef),
 			byKey = make(map[string]core.ItemId),
 		},
+		blocks = Registry(BlockDef, core.BlockId) {
+			defs = make([dynamic]BlockDef),
+			byKey = make(map[string]core.BlockId),
+		},
+		recipes = Registry(RecipeDef, core.RecipeId) {
+			defs = make([dynamic]RecipeDef),
+			byKey = make(map[string]core.RecipeId),
+		},
+		recipesBySource = make(RecipesBySource),
 	}
 }
 
@@ -35,6 +48,7 @@ Shutdown :: proc(repo: ^Repository) {
 	delete(repo.blocks.byKey)
 	delete(repo.recipes.defs)
 	delete(repo.recipes.byKey)
+	delete(repo.recipesBySource)
 	delete(USER_UNMARSHALERS)
 }
 

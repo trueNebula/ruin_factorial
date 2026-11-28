@@ -3,7 +3,6 @@ package item
 import "core:math"
 import "src:core"
 import "src:ecs"
-import "src:log"
 import "src:neb_utils"
 import "src:repository"
 import rl "vendor:raylib"
