@@ -1,8 +1,6 @@
 package ui
 
-import "core:fmt"
 import "core:math"
-import "core:prof/spall"
 import "src:core"
 import "src:log"
 import "src:render"

@@ -1,7 +1,6 @@
 package components
 
 import "core:fmt"
-import "core:prof/spall"
 import "src:core"
 import "src:repository"
 import "src:ui"

@@ -3,7 +3,6 @@ package ui
 import "core:fmt"
 import "core:hash"
 import "core:math"
-import "core:prof/spall"
 import "core:strings"
 import "src:core"
 import "src:render"

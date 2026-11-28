@@ -1,8 +1,6 @@
 package engine
 
 import "base:runtime"
-import "core:fmt"
-import "core:prof/spall"
 import "src:collision"
 import "src:core"
 import "src:ecs"
@@ -18,7 +16,6 @@ import "src:scene"
 import "src:texture"
 import "src:tilemap"
 import "src:ui"
-import "src:ui/components"
 import rl "vendor:raylib"
 
 Engine :: struct {

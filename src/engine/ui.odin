@@ -1,6 +1,5 @@
 package engine
 
-import "core:prof/spall"
 import "src:core"
 import "src:ecs"
 import "src:player"

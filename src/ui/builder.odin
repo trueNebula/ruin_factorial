@@ -1,7 +1,5 @@
 package ui
 
-import "core:math"
-import "core:prof/spall"
 import "src:core"
 import rl "vendor:raylib"
 
