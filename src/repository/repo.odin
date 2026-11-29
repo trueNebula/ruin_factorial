@@ -20,7 +20,7 @@ Registry :: struct($Def: typeid, $Id: typeid) {
 }
 
 @(private)
-RecipesBySource :: map[core.RecipeSource][dynamic]^RecipeDef
+RecipesBySource :: map[core.RecipeSource][dynamic]^core.Recipe
 
 MakeRepository :: proc() -> Repository {
 	return {

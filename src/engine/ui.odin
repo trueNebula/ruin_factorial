@@ -3,6 +3,7 @@ package engine
 import "src:core"
 import "src:ecs"
 import "src:player"
+import "src:repository"
 import "src:scene"
 import "src:ui/components"
 
@@ -43,7 +44,13 @@ buildGameUi :: proc(engine: ^Engine) {
 		slots := inventory.slots[0:10]
 		components.Hotbar(engine.uiManager, engine.repo, {slots = slots})
 	case .INVENTORY:
-		inventoryRecipes := engine.repo.recipesBySource[.INVENTORY]
+		inventoryRecipes := repository.GetRecipesBySource(engine.repo, .INVENTORY)
+		components.InventoryCrafting(
+			engine.uiManager,
+			engine.repo,
+			engine.textureManager,
+			{recipes = inventoryRecipes},
+		)
 
 		clickedSlotIdx, mouseButton := components.Inventory(
 			engine.uiManager,

@@ -1,6 +1,7 @@
 package repository
 
 import "src:core"
+import "src:log"
 import rl "vendor:raylib"
 
 ItemDef :: struct {
@@ -75,7 +76,16 @@ resolveRecipeItems :: proc(repo: ^Repository, def: ^RecipeDef) {
 @(private)
 sortRecipeBySource :: proc(repo: ^Repository, def: ^RecipeDef) {
 	if def.source not_in repo.recipesBySource {
-		repo.recipesBySource[def.source] = make([dynamic]^RecipeDef, allocator(repo))
+		repo.recipesBySource[def.source] = make([dynamic]^core.Recipe, allocator(repo))
 	}
-	append(&repo.recipesBySource[def.source], def)
+	append(&repo.recipesBySource[def.source], &def.recipe)
+}
+
+GetRecipesBySource :: proc(repo: ^Repository, source: core.RecipeSource) -> []^core.Recipe {
+	if source not_in repo.recipesBySource {
+		log.Warn("Tried getting recipes by source %s that doesn't exist!", source)
+		return nil
+	}
+
+	return repo.recipesBySource[source][:]
 }

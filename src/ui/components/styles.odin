@@ -33,14 +33,40 @@ MenuButtonStyle :: core.TextStyle {
 
 ContainerNS :: core.NineSlice {
 	texture = .UI,
-	rect    = {16, 0, 16, 16},
+	rect    = {0, 0, 16, 16},
 	scale   = 2,
 	mode    = .STRETCH,
 	border  = core.Edges{3, 3, 3, 3},
 }
 
 ContainerSlotSprite :: ui.SpriteBackground {
-	sprite = {texture = .UI, rect = {0, 0, 16, 16}},
+	sprite = {texture = .UI, rect = {0, 16, 16, 16}},
+}
+
+DarkContainerNS :: core.NineSlice {
+	texture = .UI,
+	rect    = {16, 0, 16, 16},
+	scale   = 2,
+	mode    = .STRETCH,
+	border  = core.Edges{3, 3, 3, 3},
+}
+
+RisenContainerSlotSprite :: ui.SpriteBackground {
+	sprite = {texture = .UI, rect = {16, 16, 16, 16}},
+}
+
+TickSprite :: ui.SpriteBackground {
+	sprite = {texture = .UI, rect = {0, 32, 16, 16}},
+}
+TickPressedSprite :: ui.SpriteBackground {
+	sprite = {texture = .UI, rect = {16, 32, 16, 16}},
+}
+
+CrossSprite :: ui.SpriteBackground {
+	sprite = {texture = .UI, rect = {48, 32, 16, 16}},
+}
+CrossPressedSprite :: ui.SpriteBackground {
+	sprite = {texture = .UI, rect = {64, 32, 16, 16}},
 }
 
 @(private)

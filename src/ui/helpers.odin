@@ -85,9 +85,11 @@ addChild :: proc(parent: ^Node, boxSize: [2]Size, nodeSize: rl.Vector2) {
 	case .ROW:
 		parent.childrenSize.x += nodeSize.x + gap
 		parent.childrenSize.y = max(parent.childrenSize.y, nodeSize.y)
+		if boxSize[0].kind == .GROW do parent.growSum += boxSize[0].v
 	case .COLUMN:
 		parent.childrenSize.x = max(parent.childrenSize.x, nodeSize.x)
 		parent.childrenSize.y += nodeSize.y + gap
+		if boxSize[1].kind == .GROW do parent.growSum += boxSize[1].v
 	case .NONE:
 		parent.childrenSize = {
 			max(parent.childrenSize.x, nodeSize.x),

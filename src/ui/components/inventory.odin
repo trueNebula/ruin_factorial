@@ -116,13 +116,67 @@ Inventory :: proc(
 }
 
 InventoryCraftingProps :: struct {
-	recipes: []core.Recipe,
+	recipes: []^core.Recipe,
 }
 
 InventoryCrafting :: proc(
 	uiMan: ^ui.UiManager,
+	repo: ^repository.Repository,
 	texMan: ^texture.TextureManager,
 	props: InventoryCraftingProps,
 ) {
+	core.Scope("ui.InventoryCrafting")
 
+	rows := len(props.recipes) / 5
+	hoveredRecipe: ^core.Recipe
+
+	if ui.Root(
+		uiMan,
+		"invcraft",
+		.MENU,
+		ui.Screen{placement = {target = core.CC, pivot = core.CC, offset = {0, 0}}},
+	) {
+		if ui.Box(
+			uiMan,
+			"invcraft_container",
+			{
+				layout = .COLUMN,
+				size = {{.FIXED, 350}, {.FIXED, 300}},
+				background = ContainerNS,
+				padding = pad(6),
+				gap = 2,
+			},
+		) {
+			if ui.Box(
+				uiMan,
+				"invcraft_top",
+				{
+					layout = .COLUMN,
+					background = ui.FlatBackground{fill = {255, 0, 0, 255}},
+					size = {{.FIXED, 350}, {.GROW, 1}},
+				},
+			) {if response, open := ui.ClickableBox(uiMan, "invcraft_slot_1", {size = {{.FIXED, 32}, {.FIXED, 32}}, background = ContainerSlotSprite}); open {}}
+			if ui.Box(
+				uiMan,
+				"invcraft_bot",
+				{
+					layout = .ROW,
+					background = ui.FlatBackground{fill = {0, 255, 0, 255}},
+					size = {{.FIXED, 350}, {.FIXED, 60}},
+				},
+			) {
+				if ui.Box(
+					uiMan,
+					"invcraft_bot_1",
+					{size = {{.FIXED, 32}, {.FIXED, 32}}, background = ContainerSlotSprite},
+				) {}
+			}
+		}
+	}
+
+	if hoveredRecipe != nil {
+		// RecipeTooltip(uiMan, texMan, hoveredRecipe)
+	}
+
+	return
 }
