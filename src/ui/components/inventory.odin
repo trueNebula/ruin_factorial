@@ -119,6 +119,20 @@ InventoryCraftingProps :: struct {
 	recipes: []^core.Recipe,
 }
 
+@(private)
+invCraftWidth :: 350
+@(private)
+invCraftHeight :: 300
+@(private)
+invCraftPadding :: 12
+@(private)
+invCraftSearchHeight :: 30
+@(private)
+invCraftSearchPadding :: 4
+
+@(private)
+invCraftBotHeight :: 40
+
 InventoryCrafting :: proc(
 	uiMan: ^ui.UiManager,
 	repo: ^repository.Repository,
@@ -141,35 +155,79 @@ InventoryCrafting :: proc(
 			"invcraft_container",
 			{
 				layout = .COLUMN,
-				size = {{.FIXED, 350}, {.FIXED, 300}},
+				size = {{.FIXED, invCraftWidth}, {.FIXED, invCraftHeight}},
 				background = ContainerNS,
-				padding = pad(6),
-				gap = 2,
+				padding = pad(invCraftPadding),
+				gap = 6,
 			},
 		) {
+
+			if searchResponse, searchOpen := ui.ClickableBox(
+				uiMan,
+				"invcraft_search",
+				{
+					size = {{.GROW, 1}, {.FIXED, invCraftSearchHeight}},
+					background = DarkContainerNS,
+					padding = pad(invCraftSearchPadding),
+				},
+			); searchOpen {}
 			if ui.Box(
 				uiMan,
 				"invcraft_top",
 				{
 					layout = .COLUMN,
 					background = ui.FlatBackground{fill = {255, 0, 0, 255}},
-					size = {{.FIXED, 350}, {.GROW, 1}},
+					size = {{.GROW, 1}, {.GROW, 1}},
 				},
-			) {if response, open := ui.ClickableBox(uiMan, "invcraft_slot_1", {size = {{.FIXED, 32}, {.FIXED, 32}}, background = ContainerSlotSprite}); open {}}
+			) {
+				if response, open := ui.ClickableBox(
+					uiMan,
+					"invcraft_slot_1",
+					{size = {{.FIXED, 32}, {.FIXED, 32}}, background = ContainerSlotSprite},
+				); open {}
+			}
 			if ui.Box(
 				uiMan,
 				"invcraft_bot",
 				{
 					layout = .ROW,
 					background = ui.FlatBackground{fill = {0, 255, 0, 255}},
-					size = {{.FIXED, 350}, {.FIXED, 60}},
+					size = {{.GROW, 1}, {.FIXED, invCraftBotHeight}},
+					align = .CENTER,
 				},
 			) {
 				if ui.Box(
 					uiMan,
-					"invcraft_bot_1",
-					{size = {{.FIXED, 32}, {.FIXED, 32}}, background = ContainerSlotSprite},
+					"invcraft_bot_ingredients",
+					{size = {{.GROW, 1}, {.FIXED, 32}}},
 				) {}
+				if confirmBtnResponse, confirmBtnOpen := ui.ClickableBox(
+					uiMan,
+					"invcraft_confim_btn_container",
+					{size = {{.FIXED, 32}, {.FIXED, 32}}},
+				); confirmBtnOpen {
+					btnSlotSprite := RisenContainerSlotSprite
+					iconSprite := TickSprite
+
+					if confirmBtnResponse.active {
+						btnSlotSprite = ContainerSlotSprite
+						iconSprite = TickPressedSprite
+					}
+					if ui.Box(
+						uiMan,
+						"invcraft_confim_btn_container",
+						{size = {{.FIXED, 32}, {.FIXED, 32}}, background = btnSlotSprite},
+					) {
+						if ui.Box(
+							uiMan,
+							"invcraft_confirm_btn_icon",
+							{size = {{.FIXED, 32}, {.FIXED, 32}}, background = iconSprite},
+						) {
+							if confirmBtnResponse.hovered && !confirmBtnResponse.active {
+								ui.Scrim(uiMan, "invcraft_confim_btn_scrim", color = ui.DIM_SCRIM)
+							}
+						}}
+				}
 			}
 		}
 	}

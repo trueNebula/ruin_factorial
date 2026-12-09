@@ -16,6 +16,7 @@ MAX_FRAME_CNT :: 2_147_483_647
 
 @(private)
 SCRIM :: rl.Color{0, 0, 0, 127}
+DIM_SCRIM :: rl.Color{0, 0, 0, 63}
 
 UiManager :: struct {
 	size:                     rl.Vector2,
