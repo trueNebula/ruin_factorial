@@ -15,7 +15,7 @@ main :: proc() {
 
 	core.InitProfiler()
 
-	rl.SetConfigFlags({.WINDOW_RESIZABLE})
+	rl.SetConfigFlags({.WINDOW_RESIZABLE, .FULLSCREEN_MODE})
 	rl.SetExitKey(.KEY_NULL)
 	rl.InitWindow(core.WindowDefaults.width, core.WindowDefaults.height, core.WindowDefaults.title)
 	rl.SetWindowMinSize(core.WindowDefaults.minWidth, core.WindowDefaults.minHeight)

@@ -125,7 +125,7 @@ placeRoot :: proc(uiMan: ^UiManager, node: ^Node) -> rl.Vector2 {
 
 @(private)
 placeChild :: proc(parent: ^Node, child: ^Node) -> rl.Vector2 {
-	padding := child.opts.padding
+	padding := parent.opts.padding
 	paddedRect := rl.Rectangle {
 		parent.position.x + padding.left,
 		parent.position.y + padding.top,
