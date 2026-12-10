@@ -17,7 +17,7 @@ Hotbar :: proc(uiMan: ^ui.UiManager, repo: ^repository.Repository, props: Hotbar
 		uiMan,
 		"hotbar",
 		.HUD,
-		ui.Screen{placement = {target = core.BC, pivot = core.CC, offset = {0, -32}}},
+		ui.Screen{placement = {target = core.BC, pivot = core.BC, offset = {0, 0}}},
 	) {
 		if ui.Box(
 			uiMan,

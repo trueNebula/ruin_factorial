@@ -11,6 +11,15 @@ InventoryProps :: struct {
 	slots: []core.Item,
 }
 
+@(private)
+invWidth :: 350
+@(private)
+invHeight :: 146
+@(private)
+invPadding :: 6
+@(private)
+slotSize :: 32
+
 Inventory :: proc(
 	uiMan: ^ui.UiManager,
 	repo: ^repository.Repository,
@@ -38,9 +47,9 @@ Inventory :: proc(
 			"inventory_container",
 			{
 				layout = .COLUMN,
-				size = {{.FIXED, 350}, {.FIXED, 146}},
+				size = {{.FIXED, invWidth}, {.FIXED, invHeight}},
 				background = ContainerNS,
-				padding = pad(6),
+				padding = pad(invPadding),
 				gap = 2,
 			},
 		) {
@@ -49,7 +58,7 @@ Inventory :: proc(
 				if ui.Box(
 					uiMan,
 					fmt.tprintf("inventory_row_%u", row),
-					{layout = .ROW, gap = 2, size = {{.GROW, 1}, {.FIXED, 32}}},
+					{layout = .ROW, gap = 2, size = {{.GROW, 1}, {.FIXED, slotSize}}},
 				) {
 					for slot, idx in props.slots[row * 10:(row + 1) * 10] {
 						core.Scope("ui.Inventory.slot")
@@ -58,12 +67,12 @@ Inventory :: proc(
 							uiMan,
 							fmt.tprintf("inventory_slot_%u", idx),
 							{
-								size = {{.FIXED, 32}, {.FIXED, 32}},
+								size = {{.FIXED, slotSize}, {.FIXED, slotSize}},
 								background = ContainerSlotSprite,
 							},
 						); open {
 							opts := ui.BoxOpts {
-								size = {{.FIXED, 32}, {.FIXED, 32}},
+								size = {{.FIXED, slotSize}, {.FIXED, slotSize}},
 							}
 
 							if !core.IsNone(slot.id) {
@@ -122,14 +131,13 @@ InventoryCraftingProps :: struct {
 @(private)
 invCraftWidth :: 350
 @(private)
-invCraftHeight :: 300
+invCraftHeight :: 350
 @(private)
 invCraftPadding :: 12
 @(private)
 invCraftSearchHeight :: 30
 @(private)
 invCraftSearchPadding :: 4
-
 @(private)
 invCraftBotHeight :: 40
 
@@ -148,7 +156,7 @@ InventoryCrafting :: proc(
 		uiMan,
 		"invcraft",
 		.MENU,
-		ui.Screen{placement = {target = core.CC, pivot = core.CC, offset = {0, 0}}},
+		ui.Screen{placement = {target = core.TC, pivot = core.TC, offset = {0, 0}}},
 	) {
 		if ui.Box(
 			uiMan,
@@ -183,7 +191,10 @@ InventoryCrafting :: proc(
 				if response, open := ui.ClickableBox(
 					uiMan,
 					"invcraft_slot_1",
-					{size = {{.FIXED, 32}, {.FIXED, 32}}, background = ContainerSlotSprite},
+					{
+						size = {{.FIXED, slotSize}, {.FIXED, slotSize}},
+						background = ContainerSlotSprite,
+					},
 				); open {}
 			}
 			if ui.Box(
@@ -199,12 +210,12 @@ InventoryCrafting :: proc(
 				if ui.Box(
 					uiMan,
 					"invcraft_bot_ingredients",
-					{size = {{.GROW, 1}, {.FIXED, 32}}},
+					{size = {{.GROW, 1}, {.FIXED, slotSize}}},
 				) {}
 				if confirmBtnResponse, confirmBtnOpen := ui.ClickableBox(
 					uiMan,
 					"invcraft_confim_btn_container",
-					{size = {{.FIXED, 32}, {.FIXED, 32}}},
+					{size = {{.FIXED, slotSize}, {.FIXED, slotSize}}},
 				); confirmBtnOpen {
 					btnSlotSprite := RisenContainerSlotSprite
 					iconSprite := TickSprite
@@ -216,12 +227,18 @@ InventoryCrafting :: proc(
 					if ui.Box(
 						uiMan,
 						"invcraft_confim_btn_container",
-						{size = {{.FIXED, 32}, {.FIXED, 32}}, background = btnSlotSprite},
+						{
+							size = {{.FIXED, slotSize}, {.FIXED, slotSize}},
+							background = btnSlotSprite,
+						},
 					) {
 						if ui.Box(
 							uiMan,
 							"invcraft_confirm_btn_icon",
-							{size = {{.FIXED, 32}, {.FIXED, 32}}, background = iconSprite},
+							{
+								size = {{.FIXED, slotSize}, {.FIXED, slotSize}},
+								background = iconSprite,
+							},
 						) {
 							if confirmBtnResponse.hovered && !confirmBtnResponse.active {
 								ui.Scrim(uiMan, "invcraft_confim_btn_scrim", color = ui.DIM_SCRIM)

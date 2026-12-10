@@ -11,7 +11,7 @@ WindowDefaults: WindowProps = {
 }
 
 WorldView :: rl.Vector2{480, 270}
-UiView :: rl.Vector2{1920, 1080}
+UiView :: rl.Vector2{1920 / 2, 1080 / 2}
 
 DefaultKeybinds :: Keybinds {
 	Up        = .W,

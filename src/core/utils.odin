@@ -80,9 +80,8 @@ GetScreenCenter :: proc() -> rl.Vector2 {
 }
 
 ZoomToFit :: proc(view: rl.Vector2) -> f32 {
-	width := f32(rl.GetScreenWidth())
 	height := f32(rl.GetScreenHeight())
-	return math.max(1, math.max(math.ceil(width / view.x), math.ceil(height / view.y)))
+	return height / view.y
 }
 
 GetBaseWorldZoom :: proc() -> f32 {
