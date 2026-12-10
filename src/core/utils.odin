@@ -93,7 +93,7 @@ GetWorldZoom :: proc() -> f32 {
 }
 
 GetUiZoom :: proc() -> f32 {
-	return ZoomToFit(UiView / math.pow(2, DEBUG.uiZoom))
+	return ZoomToFit(UiView)
 }
 
 ToVector :: proc {

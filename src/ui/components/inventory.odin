@@ -150,6 +150,7 @@ InventoryCrafting :: proc(
 	core.Scope("ui.InventoryCrafting")
 
 	rows := len(props.recipes) / 5
+	if len(props.recipes) % 5 != 0 do rows += 1
 	hoveredRecipe: ^core.Recipe
 
 	if ui.Root(
@@ -188,14 +189,49 @@ InventoryCrafting :: proc(
 					size = {{.GROW, 1}, {.GROW, 1}},
 				},
 			) {
-				if response, open := ui.ClickableBox(
-					uiMan,
-					"invcraft_slot_1",
-					{
-						size = {{.FIXED, slotSize}, {.FIXED, slotSize}},
-						background = ContainerSlotSprite,
-					},
-				); open {}
+				for row in 0 ..< rows {
+					if ui.Box(
+						uiMan,
+						fmt.tprintf("invcraft_row_%u", row),
+						{layout = .ROW, gap = 2, size = {{.GROW, 1}, {.FIXED, slotSize}}},
+					) {
+						for recipe, idx in props.recipes[row * 5:min(len(props.recipes), (row + 1) * 5)] {
+							if response, open := ui.ClickableBox(
+								uiMan,
+								fmt.tprintf("invcraft_slot_%u", idx),
+								{
+									size = {{.FIXED, slotSize}, {.FIXED, slotSize}},
+									background = ContainerSlotSprite,
+								},
+							); open {
+								itemDef := repository.Get(&repo.items, recipe.input[0].id)
+								if response.hovered do hoveredRecipe = recipe
+
+								if ui.Box(
+									uiMan,
+									fmt.tprintf("invcraft_slot_%u_itm", idx),
+									{
+										size = {{.FIXED, slotSize}, {.FIXED, slotSize}},
+										background = ui.SpriteBackground {
+											sprite = {
+												texture = itemDef.texture,
+												rect = itemDef.rect,
+											},
+										},
+									},
+								) {}
+
+								if response.hovered {
+									ui.Scrim(uiMan, fmt.tprintf("invcraft_slot_%u_scrim", idx))
+								}
+								if response.clicked {
+
+								}
+							}
+						}
+
+					}
+				}
 			}
 			if ui.Box(
 				uiMan,
