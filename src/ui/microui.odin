@@ -125,8 +125,6 @@ debug :: proc(pos: rl.Vector2) {
 		// mu.checkbox(ctx, "Do player collision", &u.DEBUG_OPTS.DO_PLAYER_COLLISION);
 		mu.label(ctx, "Camera zoom")
 		mu.slider(ctx, &core.DEBUG.zoom, -3, 3, 1)
-		mu.label(ctx, "UI zoom")
-		mu.slider(ctx, &core.DEBUG.uiZoom, -2, 2, 0.33)
 
 		mu.checkbox(ctx, "God Mode", &core.DEBUG.godMode)
 		mu.label(ctx, fmt.tprintf("Player pos: %2f %2f", pos.x, pos.y))
