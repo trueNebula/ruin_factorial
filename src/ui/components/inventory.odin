@@ -335,7 +335,7 @@ InventoryCrafting :: proc(
 	}
 
 	if hoveredRecipe != nil {
-		// RecipeTooltip(uiMan, texMan, hoveredRecipe)
+		RecipeTooltip(uiMan, texMan, repo, hoveredRecipe)
 	}
 
 	return
