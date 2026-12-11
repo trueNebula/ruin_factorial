@@ -3,6 +3,7 @@ package ui
 import "src:core"
 
 State :: union {
+	InvCraftState,
 	HotbarState,
 	TooltipState,
 }
@@ -16,6 +17,10 @@ TooltipState :: struct {
 	titleCacheKey: string,
 	descCache:     string,
 	descCacheKey:  string,
+}
+
+InvCraftState :: struct {
+	selectedIdx: int,
 }
 
 GetState :: proc(uiMan: ^UiManager, $T: typeid, key: Id) -> (component: ^T, err: bool) {

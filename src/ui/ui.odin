@@ -67,7 +67,10 @@ Shutdown :: proc(uiMan: ^UiManager) {
 	delete(uiMan.widgets)
 
 	for _, state in uiMan.state {
-		if state.(TooltipState).descCache != "" do delete(state.(TooltipState).descCache)
+		#partial switch v in state {
+		case TooltipState:
+			if v.descCache != "" do delete(v.descCache)
+		}
 	}
 	delete(uiMan.state)
 }

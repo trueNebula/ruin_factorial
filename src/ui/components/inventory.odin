@@ -153,6 +153,15 @@ InventoryCrafting :: proc(
 	if len(props.recipes) % 5 != 0 do rows += 1
 	hoveredRecipe: ^core.Recipe
 
+	id := ui.MakeId(uiMan, "tooltip")
+	_, ok := &uiMan.state[id]
+	if !ok {
+		uiMan.state[id] = ui.InvCraftState {
+			selectedIdx = -1,
+		}
+	}
+	selectedIdx := uiMan.state[id].(ui.InvCraftState).selectedIdx
+
 	if ui.Root(
 		uiMan,
 		"invcraft",
@@ -204,7 +213,8 @@ InventoryCrafting :: proc(
 									background = ContainerSlotSprite,
 								},
 							); open {
-								itemDef := repository.Get(&repo.items, recipe.input[0].id)
+								item := recipe.output[0]
+								itemDef := repository.Get(&repo.items, item.id)
 								if response.hovered do hoveredRecipe = recipe
 
 								if ui.Box(
@@ -219,17 +229,27 @@ InventoryCrafting :: proc(
 											},
 										},
 									},
-								) {}
+								) {
+									ui.Label(
+										uiMan,
+										fmt.tprintf("invcraft_slot_%u_cnt", idx),
+										fmt.tprint(item.count),
+										InventorySlotCountStyle,
+										{target = core.TR, pivot = core.TR, offset = {-3, 2}},
+									)
+								}
 
 								if response.hovered {
 									ui.Scrim(uiMan, fmt.tprintf("invcraft_slot_%u_scrim", idx))
 								}
 								if response.clicked {
-
+									compState := uiMan.state[id].(ui.InvCraftState)
+									compState.selectedIdx =
+										-1 if compState.selectedIdx == idx else idx
+									uiMan.state[id] = compState
 								}
 							}
 						}
-
 					}
 				}
 			}
@@ -243,43 +263,72 @@ InventoryCrafting :: proc(
 					align = .CENTER,
 				},
 			) {
-				if ui.Box(
-					uiMan,
-					"invcraft_bot_ingredients",
-					{size = {{.GROW, 1}, {.FIXED, slotSize}}},
-				) {}
-				if confirmBtnResponse, confirmBtnOpen := ui.ClickableBox(
-					uiMan,
-					"invcraft_confim_btn_container",
-					{size = {{.FIXED, slotSize}, {.FIXED, slotSize}}},
-				); confirmBtnOpen {
-					btnSlotSprite := RisenContainerSlotSprite
-					iconSprite := TickSprite
-
-					if confirmBtnResponse.active {
-						btnSlotSprite = ContainerSlotSprite
-						iconSprite = TickPressedSprite
-					}
+				if selectedIdx != -1 {
+					selectedRecipe := props.recipes[selectedIdx]
 					if ui.Box(
 						uiMan,
-						"invcraft_confim_btn_container",
-						{
-							size = {{.FIXED, slotSize}, {.FIXED, slotSize}},
-							background = btnSlotSprite,
-						},
+						"invcraft_bot_ingredients",
+						{size = {{.GROW, 1}, {.FIXED, slotSize}}, gap = 4},
 					) {
+						for ingredient, idx in selectedRecipe.input {
+							itemDef := repository.Get(&repo.items, ingredient.id)
+							if ui.Box(
+								uiMan,
+								fmt.tprintf("invcraft_ing_%u", idx),
+								{
+									size = {{.FIXED, 32}, {.FIXED, 32}},
+									background = ui.SpriteBackground {
+										sprite = {texture = itemDef.texture, rect = itemDef.rect},
+									},
+								},
+							) {
+								ui.Label(
+									uiMan,
+									fmt.tprintf("invcraft_ing_%u_cnt", idx),
+									fmt.tprint(ingredient.count),
+									InventorySlotCountStyle,
+									{target = core.TR, pivot = core.TR, offset = {-3, 2}},
+								)
+							}
+						}
+					}
+					if confirmBtnResponse, confirmBtnOpen := ui.ClickableBox(
+						uiMan,
+						"invcraft_confim_btn_container",
+						{size = {{.FIXED, slotSize}, {.FIXED, slotSize}}},
+					); confirmBtnOpen {
+						btnSlotSprite := RisenContainerSlotSprite
+						iconSprite := TickSprite
+
+						if confirmBtnResponse.active {
+							btnSlotSprite = ContainerSlotSprite
+							iconSprite = TickPressedSprite
+						}
 						if ui.Box(
 							uiMan,
-							"invcraft_confirm_btn_icon",
+							"invcraft_confim_btn_container",
 							{
 								size = {{.FIXED, slotSize}, {.FIXED, slotSize}},
-								background = iconSprite,
+								background = btnSlotSprite,
 							},
 						) {
-							if confirmBtnResponse.hovered && !confirmBtnResponse.active {
-								ui.Scrim(uiMan, "invcraft_confim_btn_scrim", color = ui.DIM_SCRIM)
-							}
-						}}
+							if ui.Box(
+								uiMan,
+								"invcraft_confirm_btn_icon",
+								{
+									size = {{.FIXED, slotSize}, {.FIXED, slotSize}},
+									background = iconSprite,
+								},
+							) {
+								if confirmBtnResponse.hovered && !confirmBtnResponse.active {
+									ui.Scrim(
+										uiMan,
+										"invcraft_confim_btn_scrim",
+										color = ui.DIM_SCRIM,
+									)
+								}
+							}}
+					}
 				}
 			}
 		}
