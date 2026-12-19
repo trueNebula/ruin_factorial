@@ -153,14 +153,8 @@ InventoryCrafting :: proc(
 	if len(props.recipes) % 5 != 0 do rows += 1
 	hoveredRecipe: ^core.Recipe
 
-	id := ui.MakeId(uiMan, "tooltip")
-	_, ok := &uiMan.state[id]
-	if !ok {
-		uiMan.state[id] = ui.InvCraftState {
-			selectedIdx = -1,
-		}
-	}
-	selectedIdx := uiMan.state[id].(ui.InvCraftState).selectedIdx
+	state := ui.GetState(uiMan, ui.InvCraftState, "invcraft", ui.InvCraftState{selectedIdx = -1})
+	selectedIdx := state.selectedIdx
 
 	if ui.Root(
 		uiMan,
@@ -243,10 +237,7 @@ InventoryCrafting :: proc(
 									ui.Scrim(uiMan, fmt.tprintf("invcraft_slot_%u_scrim", idx))
 								}
 								if response.clicked {
-									compState := uiMan.state[id].(ui.InvCraftState)
-									compState.selectedIdx =
-										-1 if compState.selectedIdx == idx else idx
-									uiMan.state[id] = compState
+									state.selectedIdx = -1 if state.selectedIdx == idx else idx
 								}
 							}
 						}

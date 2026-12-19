@@ -11,16 +11,10 @@ import rl "vendor:raylib"
 Tooltip :: proc(uiMan: ^ui.UiManager, texMan: ^texture.TextureManager, item: ^repository.ItemDef) {
 	core.Scope("ui.Tooltip")
 
-	id := ui.MakeId(uiMan, "tooltip")
 	fontData, _ := texture.GetFont(texMan, .MAIN)
-	state, ok := &uiMan.state[id]
 	wrapped: string
+	cache := ui.GetState(uiMan, ui.TooltipState, "tooltip", ui.TooltipState{})
 
-	if !ok {
-		uiMan.state[id] = ui.TooltipState{}
-		state = &uiMan.state[id]
-	}
-	cache := &state.(ui.TooltipState)
 	if cache.descCacheKey != item.description {
 		delete(cache.descCache)
 		cache.descCache = strings.clone(
@@ -78,18 +72,12 @@ RecipeTooltip :: proc(
 ) {
 	core.Scope("ui.RecipeTooltip")
 
-	id := ui.MakeId(uiMan, "recipetooltip")
 	fontData, _ := texture.GetFont(texMan, .MAIN)
-	state, ok := &uiMan.state[id]
 	wrapped: string
-
-	if !ok {
-		uiMan.state[id] = ui.TooltipState{}
-		state = &uiMan.state[id]
-	}
-	cache := &state.(ui.TooltipState)
+	cache := ui.GetState(uiMan, ui.TooltipState, "tooltip", ui.TooltipState{})
 	firstItem := recipe.output[0]
 	item := repository.Get(&repo.items, firstItem.id)
+
 	if cache.descCacheKey != item.description {
 		delete(cache.descCache)
 		cache.descCache = strings.clone(
@@ -97,6 +85,7 @@ RecipeTooltip :: proc(
 		)
 		cache.descCacheKey = item.description
 	}
+
 	wrapped = cache.descCache
 
 	if ui.Root(

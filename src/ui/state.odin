@@ -23,19 +23,24 @@ InvCraftState :: struct {
 	selectedIdx: int,
 }
 
-GetState :: proc(uiMan: ^UiManager, $T: typeid, key: Id) -> (component: ^T, err: bool) {
-	state, ok := &uiMan.state[key]
+GetState :: proc {
+	GetStateById,
+	GetStateByName,
+}
 
-	if !ok {
-		return nil, true
+GetStateById :: proc(uiMan: ^UiManager, $T: typeid, key: Id, init: T = {}) -> ^T {
+	if state, ok := &uiMan.state[key]; ok {
+		#partial switch &v in state {
+		case T:
+			return &v
+		}
 	}
 
-	switch v in state {
-	case HotbarState:
-		return &state.(HotbarState), false
-	case TooltipState:
-		return &state.(TooltipState), false
-	case:
-		return nil, true
-	}
+	uiMan.state[key] = init
+	state := &uiMan.state[key]
+	return &state.(T)
+}
+
+GetStateByName :: proc(uiMan: ^UiManager, $T: typeid, name: string, init: T = {}) -> ^T {
+	return GetStateById(uiMan, T, MakeId(uiMan, name), init)
 }
