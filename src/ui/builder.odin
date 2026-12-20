@@ -144,3 +144,28 @@ Scrim :: proc(uiMan: ^UiManager, label: string, color: rl.Color = SCRIM) {
 		BoxOpts{background = FlatBackground{fill = color}, size = {{.GROW, 1}, {.GROW, 1}}},
 	)
 }
+
+GridRows :: proc(cnt, cols: int) -> int {
+	return (cnt + cols - 1) / cols
+}
+
+RowBounds :: proc(row, cnt, cols: int) -> (start, end: int) {
+	start = row * cols
+	end = min(cnt, start + cols)
+	return
+}
+
+@(require_results, deferred_in_out = endRow)
+Row :: proc(uiMan: ^UiManager, label: string, row: int, gap: f32, height: f32) -> bool {
+	id := MakeId(uiMan, label)
+	touch(uiMan, id)
+	pushNode(uiMan, id, {layout = .ROW, gap = gap, size = {{.GROW, 1}, {.FIXED, height}}})
+	return true
+}
+
+@(private)
+endRow :: proc(uiMan: ^UiManager, label: string, row: int, gap: f32, height: f32, open: bool) {
+	if open {
+		popNode(uiMan)
+	}
+}

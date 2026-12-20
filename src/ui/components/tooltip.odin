@@ -8,9 +8,15 @@ import "src:texture"
 import "src:ui"
 import rl "vendor:raylib"
 
-Tooltip :: proc(uiMan: ^ui.UiManager, texMan: ^texture.TextureManager, item: ^repository.ItemDef) {
+Tooltip :: proc(
+	uiMan: ^ui.UiManager,
+	repo: ^repository.Repository,
+	texMan: ^texture.TextureManager,
+	itemid: core.ItemId,
+) {
 	core.Scope("ui.Tooltip")
 
+	item := repository.Get(&repo.items, itemid)
 	fontData, _ := texture.GetFont(texMan, .MAIN)
 	wrapped: string
 	cache := ui.GetState(uiMan, ui.TooltipState, "tooltip", ui.TooltipState{})
@@ -66,8 +72,8 @@ Tooltip :: proc(uiMan: ^ui.UiManager, texMan: ^texture.TextureManager, item: ^re
 
 RecipeTooltip :: proc(
 	uiMan: ^ui.UiManager,
-	texMan: ^texture.TextureManager,
 	repo: ^repository.Repository,
+	texMan: ^texture.TextureManager,
 	recipe: ^core.Recipe,
 ) {
 	core.Scope("ui.RecipeTooltip")
@@ -127,11 +133,7 @@ RecipeTooltip :: proc(
 			if ui.Box(
 				uiMan,
 				"recipetooltip_outputs",
-				{
-					size   = {{.GROW, 1}, {.FIXED, 16}},
-					layout = .ROW,
-					// background = ui.FlatBackground{fill = rl.GREEN},
-				},
+				{size = {{.GROW, 1}, {.FIXED, 16}}, layout = .ROW},
 			) {
 				ui.Label(
 					uiMan,

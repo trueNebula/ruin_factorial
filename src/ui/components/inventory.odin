@@ -17,8 +17,6 @@ invWidth :: 350
 invHeight :: 146
 @(private)
 invPadding :: 6
-@(private)
-slotSize :: 32
 
 Inventory :: proc(
 	uiMan: ^ui.UiManager,
@@ -31,10 +29,11 @@ Inventory :: proc(
 ) {
 	core.Scope("ui.Inventory")
 
-	hoveredItem: ^repository.ItemDef
+	hoveredItem: core.ItemId
 	clickedIdx = nil
 	mouseButton = nil
-	rows := len(props.slots) / 10
+	slotCnt := len(props.slots)
+	rows := ui.GridRows(slotCnt, 10)
 
 	if ui.Root(
 		uiMan,
@@ -55,60 +54,26 @@ Inventory :: proc(
 		) {
 			for row in 0 ..< rows {
 				core.Scope("ui.Inventory.row")
-				if ui.Box(
-					uiMan,
-					fmt.tprintf("inventory_row_%u", row),
-					{layout = .ROW, gap = 2, size = {{.GROW, 1}, {.FIXED, slotSize}}},
-				) {
-					for slot, idx in props.slots[row * 10:(row + 1) * 10] {
+				if ui.Row(uiMan, fmt.tprintf("inventory_row_%d", row), row, 2, slotSize) {
+					start, end := ui.RowBounds(row, slotCnt, 10)
+					for idx in start ..< end {
 						core.Scope("ui.Inventory.slot")
+						slot := props.slots[idx]
 
-						if response, open := ui.ClickableBox(
-							uiMan,
-							fmt.tprintf("inventory_slot_%u", idx),
-							{
-								size = {{.FIXED, slotSize}, {.FIXED, slotSize}},
-								background = ContainerSlotSprite,
-							},
-						); open {
-							opts := ui.BoxOpts {
-								size = {{.FIXED, slotSize}, {.FIXED, slotSize}},
+						if response, open := InteractiveSlot(uiMan, repo, slot, "inventory", idx);
+						   open {
+							if !core.IsNone(slot.id) && response.hovered {
+								hoveredItem = slot.id
 							}
 
-							if !core.IsNone(slot.id) {
-								itemDef := repository.Get(&repo.items, slot.id)
-								opts.background = ui.SpriteBackground {
-									sprite = {texture = itemDef.texture, rect = itemDef.rect},
-								}
-								if response.hovered do hoveredItem = itemDef
+							if response.clicked {
+								clickedIdx = idx
+								mouseButton = .LEFT
 							}
 
-							if ui.Box(uiMan, fmt.tprintf("inventory_slot_%u_itm", idx), opts) {
-								core.Scope("ui.Inventory.count")
-
-								if !core.IsNone(slot.id) || slot.count > 0 {
-									ui.Label(
-										uiMan,
-										fmt.tprintf("inventory_slot_%u_cnt", idx),
-										fmt.tprint(slot.count),
-										InventorySlotCountStyle,
-										{target = core.TR, pivot = core.TR, offset = {-3, 2}},
-									)
-								}
-
-								if response.hovered {
-									ui.Scrim(uiMan, fmt.tprintf("inventory_slot_%u_scrim", idx))
-								}
-
-								if response.clicked {
-									clickedIdx = row * 10 + idx
-									mouseButton = .LEFT
-								}
-
-								if response.clickedR {
-									clickedIdx = row * 10 + idx
-									mouseButton = .RIGHT
-								}
+							if response.clickedR {
+								clickedIdx = idx
+								mouseButton = .RIGHT
 							}
 						}
 					}
@@ -117,8 +82,8 @@ Inventory :: proc(
 		}
 	}
 
-	if hoveredItem != nil {
-		Tooltip(uiMan, texMan, hoveredItem)
+	if !core.IsNone(hoveredItem) {
+		Tooltip(uiMan, repo, texMan, hoveredItem)
 	}
 
 	return
@@ -134,10 +99,7 @@ invCraftWidth :: 350
 invCraftHeight :: 350
 @(private)
 invCraftPadding :: 12
-@(private)
-invCraftSearchHeight :: 30
-@(private)
-invCraftSearchPadding :: 4
+
 @(private)
 invCraftBotHeight :: 40
 
@@ -149,8 +111,8 @@ InventoryCrafting :: proc(
 ) {
 	core.Scope("ui.InventoryCrafting")
 
-	rows := len(props.recipes) / 5
-	if len(props.recipes) % 5 != 0 do rows += 1
+	slotCnt := len(props.recipes)
+	rows := ui.GridRows(slotCnt, 10)
 	hoveredRecipe: ^core.Recipe
 
 	state := ui.GetState(uiMan, ui.InvCraftState, "invcraft", ui.InvCraftState{selectedIdx = -1})
@@ -174,15 +136,8 @@ InventoryCrafting :: proc(
 			},
 		) {
 
-			if searchResponse, searchOpen := ui.ClickableBox(
-				uiMan,
-				"invcraft_search",
-				{
-					size = {{.GROW, 1}, {.FIXED, invCraftSearchHeight}},
-					background = DarkContainerNS,
-					padding = pad(invCraftSearchPadding),
-				},
-			); searchOpen {}
+			// TODO: add search bar
+			searchQuery, searchChanged := SearchBar(uiMan, texMan, "invcraft")
 			if ui.Box(
 				uiMan,
 				"invcraft_top",
@@ -193,49 +148,19 @@ InventoryCrafting :: proc(
 				},
 			) {
 				for row in 0 ..< rows {
-					if ui.Box(
-						uiMan,
-						fmt.tprintf("invcraft_row_%u", row),
-						{layout = .ROW, gap = 2, size = {{.GROW, 1}, {.FIXED, slotSize}}},
-					) {
-						for recipe, idx in props.recipes[row * 5:min(len(props.recipes), (row + 1) * 5)] {
-							if response, open := ui.ClickableBox(
+					if ui.Row(uiMan, fmt.tprintf("invcraft_row_%d", row), row, 2, slotSize) {
+						start, end := ui.RowBounds(row, slotCnt, 5)
+						for idx in start ..< end {
+							recipe := props.recipes[idx]
+							if response, open := InteractiveSlot(
 								uiMan,
-								fmt.tprintf("invcraft_slot_%u", idx),
-								{
-									size = {{.FIXED, slotSize}, {.FIXED, slotSize}},
-									background = ContainerSlotSprite,
-								},
+								repo,
+								recipe.output[0],
+								"invcraft",
+								idx,
 							); open {
-								item := recipe.output[0]
-								itemDef := repository.Get(&repo.items, item.id)
 								if response.hovered do hoveredRecipe = recipe
 
-								if ui.Box(
-									uiMan,
-									fmt.tprintf("invcraft_slot_%u_itm", idx),
-									{
-										size = {{.FIXED, slotSize}, {.FIXED, slotSize}},
-										background = ui.SpriteBackground {
-											sprite = {
-												texture = itemDef.texture,
-												rect = itemDef.rect,
-											},
-										},
-									},
-								) {
-									ui.Label(
-										uiMan,
-										fmt.tprintf("invcraft_slot_%u_cnt", idx),
-										fmt.tprint(item.count),
-										InventorySlotCountStyle,
-										{target = core.TR, pivot = core.TR, offset = {-3, 2}},
-									)
-								}
-
-								if response.hovered {
-									ui.Scrim(uiMan, fmt.tprintf("invcraft_slot_%u_scrim", idx))
-								}
 								if response.clicked {
 									state.selectedIdx = -1 if state.selectedIdx == idx else idx
 								}
@@ -263,62 +188,11 @@ InventoryCrafting :: proc(
 					) {
 						for ingredient, idx in selectedRecipe.input {
 							itemDef := repository.Get(&repo.items, ingredient.id)
-							if ui.Box(
-								uiMan,
-								fmt.tprintf("invcraft_ing_%u", idx),
-								{
-									size = {{.FIXED, 32}, {.FIXED, 32}},
-									background = ui.SpriteBackground {
-										sprite = {texture = itemDef.texture, rect = itemDef.rect},
-									},
-								},
-							) {
-								ui.Label(
-									uiMan,
-									fmt.tprintf("invcraft_ing_%u_cnt", idx),
-									fmt.tprint(ingredient.count),
-									InventorySlotCountStyle,
-									{target = core.TR, pivot = core.TR, offset = {-3, 2}},
-								)
-							}
+							Item(uiMan, repo, ingredient, "invcraft_ing", idx)
 						}
 					}
-					if confirmBtnResponse, confirmBtnOpen := ui.ClickableBox(
-						uiMan,
-						"invcraft_confim_btn_container",
-						{size = {{.FIXED, slotSize}, {.FIXED, slotSize}}},
-					); confirmBtnOpen {
-						btnSlotSprite := RisenContainerSlotSprite
-						iconSprite := TickSprite
+					if ConfirmButton(uiMan, "invcraft_confirm") {
 
-						if confirmBtnResponse.active {
-							btnSlotSprite = ContainerSlotSprite
-							iconSprite = TickPressedSprite
-						}
-						if ui.Box(
-							uiMan,
-							"invcraft_confim_btn_container",
-							{
-								size = {{.FIXED, slotSize}, {.FIXED, slotSize}},
-								background = btnSlotSprite,
-							},
-						) {
-							if ui.Box(
-								uiMan,
-								"invcraft_confirm_btn_icon",
-								{
-									size = {{.FIXED, slotSize}, {.FIXED, slotSize}},
-									background = iconSprite,
-								},
-							) {
-								if confirmBtnResponse.hovered && !confirmBtnResponse.active {
-									ui.Scrim(
-										uiMan,
-										"invcraft_confim_btn_scrim",
-										color = ui.DIM_SCRIM,
-									)
-								}
-							}}
 					}
 				}
 			}
@@ -326,7 +200,7 @@ InventoryCrafting :: proc(
 	}
 
 	if hoveredRecipe != nil {
-		RecipeTooltip(uiMan, texMan, repo, hoveredRecipe)
+		RecipeTooltip(uiMan, repo, texMan, hoveredRecipe)
 	}
 
 	return

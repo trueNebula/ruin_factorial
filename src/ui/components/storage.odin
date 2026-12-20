@@ -18,11 +18,11 @@ Storage :: proc(
 ) {
 	core.Scope("ui.Storage")
 
-	hoveredItem: ^repository.ItemDef
+	hoveredItem: core.ItemId
 	clickedIdx = nil
 	mouseButton = nil
-	rows := len(props.slots) / 10
-	if len(props.slots) % 10 != 0 do rows += 1
+	slotCnt := len(props.slots)
+	rows := ui.GridRows(slotCnt, 10)
 	maxStorageHeight := f32(17 * 10 + 5) * 2
 	storageHeight := min(f32(17 * rows + 5) * 2, maxStorageHeight)
 
@@ -44,56 +44,23 @@ Storage :: proc(
 			},
 		) {
 			for row in 0 ..< rows {
-				if ui.Box(
-					uiMan,
-					fmt.tprintf("storage_row_%u", row),
-					{layout = .ROW, gap = 2, size = {{.GROW, 1}, {.FIXED, 32}}},
-				) {
-					for slot, idx in props.slots[row * 10:(row + 1) * 10] {
-						if response, open := ui.ClickableBox(
-							uiMan,
-							fmt.tprintf("storage_slot_%u", idx),
-							{
-								size = {{.FIXED, 32}, {.FIXED, 32}},
-								background = ContainerSlotSprite,
-							},
-						); open {
-							opts := ui.BoxOpts {
-								size = {{.FIXED, 32}, {.FIXED, 32}},
+				if ui.Row(uiMan, fmt.tprintf("storage_row_%d", row), row, 2, slotSize) {
+					start, end := ui.RowBounds(row, slotCnt, 10)
+					for idx in start ..< end {
+						slot := props.slots[idx]
+						if response, open := InteractiveSlot(uiMan, repo, slot, "storage", idx);
+						   open {
+							if !core.IsNone(slot.id) && response.hovered {
+								hoveredItem = slot.id
+							}
+							if response.clicked {
+								clickedIdx = idx
+								mouseButton = .LEFT
 							}
 
-							if !core.IsNone(slot.id) {
-								itemDef := repository.Get(&repo.items, slot.id)
-								opts.background = ui.SpriteBackground {
-									sprite = {texture = itemDef.texture, rect = itemDef.rect},
-								}
-								if response.hovered do hoveredItem = itemDef
-							}
-
-							if ui.Box(uiMan, fmt.tprintf("storage_slot_%u_itm", idx), opts) {
-								if !core.IsNone(slot.id) || slot.count > 0 {
-									ui.Label(
-										uiMan,
-										fmt.tprintf("storage_slot_%u_cnt", idx),
-										fmt.tprint(slot.count),
-										InventorySlotCountStyle,
-										{target = core.TR, pivot = core.TR, offset = {-3, 2}},
-									)
-								}
-
-								if response.hovered {
-									ui.Scrim(uiMan, fmt.tprintf("storage_slot_%u_scrim", idx))
-								}
-
-								if response.clicked {
-									clickedIdx = row * 10 + idx
-									mouseButton = .LEFT
-								}
-
-								if response.clickedR {
-									clickedIdx = row * 10 + idx
-									mouseButton = .RIGHT
-								}
+							if response.clickedR {
+								clickedIdx = idx
+								mouseButton = .RIGHT
 							}
 						}
 					}
@@ -102,8 +69,8 @@ Storage :: proc(
 		}
 	}
 
-	if hoveredItem != nil {
-		Tooltip(uiMan, texMan, hoveredItem)
+	if !core.IsNone(hoveredItem) {
+		Tooltip(uiMan, repo, texMan, hoveredItem)
 	}
 
 	return
