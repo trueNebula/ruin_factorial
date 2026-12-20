@@ -168,3 +168,30 @@ SearchBar :: proc(
 
 	return "", false
 }
+
+SpriteButton :: proc(
+	uiMan: ^ui.UiManager,
+	sprite: ui.SpriteBackground,
+	pressedSprite: ui.SpriteBackground,
+	size: f32,
+	prefix: string = "",
+	disabled: bool = false,
+) -> bool {
+	response, open := ui.ClickableBox(
+		uiMan,
+		fmt.tprintf("%s_btn_container", prefix),
+		{size = {{.FIXED, size}, {.FIXED, size}}},
+	)
+	if open {
+		iconSprite := response.active || disabled ? pressedSprite : sprite
+		tint := response.hovered && !response.active ? core.HALF_BLACK : rl.WHITE
+
+		if ui.Box(
+			uiMan,
+			fmt.tprintf("%s_btn_icon", prefix),
+			{size = {{.FIXED, size}, {.FIXED, size}}, background = iconSprite, tint = tint},
+		) {}
+	}
+
+	return response.clicked && !disabled
+}

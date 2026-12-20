@@ -256,11 +256,24 @@ drawNode :: proc(node: ^Node, texMan: ^texture.TextureManager) {
 			rectSize = {node.opts.size[0].v, node.opts.size[1].v}
 		}
 
-		render.DrawSprite(texMan, sprite.texture, frame, node.position, rectSize)
+		render.DrawSprite(
+			texMan,
+			sprite.texture,
+			frame,
+			node.position,
+			rectSize,
+			tint = node.opts.tint == nil ? rl.WHITE : node.opts.tint.(rl.Color),
+		)
 		stats.t[1] += rl.GetTime() - t; stats.n[1] += 1
 	case core.NineSlice:
 		// t := rl.GetTime()
-		render.DrawNineSlice(texMan, bg, node.position, node.size)
+		render.DrawNineSlice(
+			texMan,
+			bg,
+			node.position,
+			node.size,
+			tint = node.opts.tint == nil ? rl.WHITE : node.opts.tint.(rl.Color),
+		)
 	// stats.t[0] += rl.GetTime() - t; stats.n[0] += 1
 	}
 
@@ -287,6 +300,12 @@ drawNode :: proc(node: ^Node, texMan: ^texture.TextureManager) {
 		render.DrawText(text, fontData, node.position, c.style.size, c.style.color)
 		stats.t[2] += rl.GetTime() - t; stats.n[2] += 1
 	case ImageContent:
-		render.DrawSprite(texMan, c.sprite.texture, c.sprite.rect, node.position)
+		render.DrawSprite(
+			texMan,
+			c.sprite.texture,
+			c.sprite.rect,
+			node.position,
+			tint = node.opts.tint == nil ? rl.WHITE : node.opts.tint.(rl.Color),
+		)
 	}
 }

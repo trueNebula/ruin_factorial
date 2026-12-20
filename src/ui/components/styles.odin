@@ -63,10 +63,24 @@ TickPressedSprite :: ui.SpriteBackground {
 }
 
 CrossSprite :: ui.SpriteBackground {
-	sprite = {texture = .UI, rect = {48, 32, 16, 16}},
+	sprite = {texture = .UI, rect = {32, 32, 16, 16}},
 }
 CrossPressedSprite :: ui.SpriteBackground {
-	sprite = {texture = .UI, rect = {64, 32, 16, 16}},
+	sprite = {texture = .UI, rect = {48, 32, 16, 16}},
+}
+
+ArrowLeftSprite :: ui.SpriteBackground {
+	sprite = {texture = .UI, rect = {64, 32, 8, 8}},
+}
+ArrowLeftPressedSprite :: ui.SpriteBackground {
+	sprite = {texture = .UI, rect = {64, 40, 8, 8}},
+}
+
+ArrowRightSprite :: ui.SpriteBackground {
+	sprite = {texture = .UI, rect = {72, 32, 8, 8}},
+}
+ArrowRightPressedSprite :: ui.SpriteBackground {
+	sprite = {texture = .UI, rect = {72, 40, 8, 8}},
 }
 
 @(private)

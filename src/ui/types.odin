@@ -37,9 +37,11 @@ BoxOpts :: struct {
 	gap:        f32,
 	padding:    core.Edges,
 	align:      core.Align,
+	justify:    core.Align,
 	placement:  core.WidgetPlacement,
 	capture:    bool,
 	background: Background,
+	tint:       Maybe(rl.Color),
 }
 
 Node :: struct {

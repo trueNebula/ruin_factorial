@@ -94,15 +94,17 @@ InventoryCraftingProps :: struct {
 }
 
 @(private)
-invCraftWidth :: 350
+invCraftWidth :: 362
 @(private)
-invCraftHeight :: 350
+invCraftHeight :: 360
 @(private)
 invCraftPadding :: 12
 @(private)
 invCraftBotHeight :: 40
 @(private)
-invCraftCols :: 9
+invCraftCols :: 10
+@(private)
+invCraftPageSize :: invCraftCols * 7
 
 InventoryCrafting :: proc(
 	uiMan: ^ui.UiManager,
@@ -112,7 +114,8 @@ InventoryCrafting :: proc(
 ) {
 	core.Scope("ui.InventoryCrafting")
 
-	slotCnt := len(props.recipes)
+	// slotCnt := len(props.recipes)
+	slotCnt := invCraftPageSize
 	rows := ui.GridRows(slotCnt, invCraftCols)
 	hoveredRecipe: ^core.Recipe
 
@@ -142,12 +145,7 @@ InventoryCrafting :: proc(
 			if ui.Box(
 				uiMan,
 				"invcraft_top",
-				{
-					layout = .COLUMN,
-					background = ui.FlatBackground{fill = {255, 0, 0, 255}},
-					size = {{.GROW, 1}, {.GROW, 1}},
-					gap = 2,
-				},
+				{layout = .COLUMN, size = {{.GROW, 1}, {.GROW, 1}}, gap = 2},
 			) {
 				for row in 0 ..< rows {
 					if ui.Row(uiMan, fmt.tprintf("invcraft_row_%d", row), row, 2, slotSize) {
@@ -168,6 +166,28 @@ InventoryCrafting :: proc(
 								}
 							}
 						}
+					}
+				}
+				if ui.Box(
+					uiMan,
+					"invcraft_pagebtns",
+					{layout = .ROW, size = {{.GROW, 1}, {.FIT, 1}}, justify = .END},
+				) {
+					if ui.Box(uiMan, "invcraft_pagebtn_container", {layout = .ROW, gap = 2}) {
+						if SpriteButton(
+							uiMan,
+							ArrowLeftSprite,
+							ArrowLeftPressedSprite,
+							slotSize / 2,
+							"invcraft_prev",
+						) {}
+						if SpriteButton(
+							uiMan,
+							ArrowRightSprite,
+							ArrowRightPressedSprite,
+							slotSize / 2,
+							"invcraft_next",
+						) {}
 					}
 				}
 			}

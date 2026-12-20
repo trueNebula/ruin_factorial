@@ -186,6 +186,14 @@ EndFrame :: proc(uiMan: ^UiManager, texMan: ^texture.TextureManager) {
 		padding := node.opts.padding
 		node.cursor = {node.position.x + padding.left, node.position.y + padding.top}
 
+		if node.opts.layout != .NONE && node.growSum == 0 {
+			main := node.opts.layout == .ROW ? 0 : 1
+			inner :=
+				node.size[main] -
+				(main == 0 ? padding.left + padding.right : padding.top + padding.bottom)
+			node.cursor[main] += align(node.opts.justify, inner, node.childrenSize[main])
+		}
+
 		state := &uiMan.widgets[node.id]
 		state.rect = core.MakeRect(node.position, node.size)
 		state.space = node.space
