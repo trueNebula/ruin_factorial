@@ -151,10 +151,12 @@ readFile :: proc(path, namespace: string, repo: ^Repository) -> (ok: bool) {
 
 	for &recipe in entry.recipes {
 		if recipe.key != "" {
-			fullKey := getFullKey(recipe.key, namespace, allocator(repo))
-			resolveRecipeItems(repo, &recipe)
-			sortRecipeBySource(repo, &recipe)
-			Register(&repo.recipes, fullKey, recipe)
+			for _ in 0 ..< 100 {
+				fullKey := getFullKey(recipe.key, namespace, allocator(repo))
+				resolveRecipeItems(repo, &recipe)
+				sortRecipeBySource(repo, &recipe)
+				Register(&repo.recipes, fullKey, recipe)
+			}
 		}
 	}
 

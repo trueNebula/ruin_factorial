@@ -99,9 +99,10 @@ invCraftWidth :: 350
 invCraftHeight :: 350
 @(private)
 invCraftPadding :: 12
-
 @(private)
 invCraftBotHeight :: 40
+@(private)
+invCraftCols :: 9
 
 InventoryCrafting :: proc(
 	uiMan: ^ui.UiManager,
@@ -112,7 +113,7 @@ InventoryCrafting :: proc(
 	core.Scope("ui.InventoryCrafting")
 
 	slotCnt := len(props.recipes)
-	rows := ui.GridRows(slotCnt, 10)
+	rows := ui.GridRows(slotCnt, invCraftCols)
 	hoveredRecipe: ^core.Recipe
 
 	state := ui.GetState(uiMan, ui.InvCraftState, "invcraft", ui.InvCraftState{selectedIdx = -1})
@@ -145,11 +146,12 @@ InventoryCrafting :: proc(
 					layout = .COLUMN,
 					background = ui.FlatBackground{fill = {255, 0, 0, 255}},
 					size = {{.GROW, 1}, {.GROW, 1}},
+					gap = 2,
 				},
 			) {
 				for row in 0 ..< rows {
 					if ui.Row(uiMan, fmt.tprintf("invcraft_row_%d", row), row, 2, slotSize) {
-						start, end := ui.RowBounds(row, slotCnt, 5)
+						start, end := ui.RowBounds(row, slotCnt, invCraftCols)
 						for idx in start ..< end {
 							recipe := props.recipes[idx]
 							if response, open := InteractiveSlot(
