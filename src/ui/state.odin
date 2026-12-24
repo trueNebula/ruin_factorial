@@ -21,6 +21,7 @@ TooltipState :: struct {
 
 InvCraftState :: struct {
 	selectedIdx: int,
+	page:        int,
 }
 
 GetState :: proc {

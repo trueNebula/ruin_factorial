@@ -116,11 +116,18 @@ InventoryCrafting :: proc(
 
 	// slotCnt := len(props.recipes)
 	slotCnt := invCraftPageSize
+	lastPage := len(props.recipes) / invCraftPageSize
 	rows := ui.GridRows(slotCnt, invCraftCols)
 	hoveredRecipe: ^core.Recipe
 
-	state := ui.GetState(uiMan, ui.InvCraftState, "invcraft", ui.InvCraftState{selectedIdx = -1})
+	state := ui.GetState(
+		uiMan,
+		ui.InvCraftState,
+		"invcraft",
+		ui.InvCraftState{selectedIdx = -1, page = 0},
+	)
 	selectedIdx := state.selectedIdx
+	page := state.page
 
 	if ui.Root(
 		uiMan,
@@ -150,8 +157,9 @@ InventoryCrafting :: proc(
 				for row in 0 ..< rows {
 					if ui.Row(uiMan, fmt.tprintf("invcraft_row_%d", row), row, 2, slotSize) {
 						start, end := ui.RowBounds(row, slotCnt, invCraftCols)
+						end = min(end, len(props.recipes) - state.page * invCraftPageSize)
 						for idx in start ..< end {
-							recipe := props.recipes[idx]
+							recipe := props.recipes[state.page * invCraftPageSize + idx]
 							if response, open := InteractiveSlot(
 								uiMan,
 								repo,
@@ -180,14 +188,20 @@ InventoryCrafting :: proc(
 							ArrowLeftPressedSprite,
 							slotSize / 2,
 							"invcraft_prev",
-						) {}
+							disabled = page == 0,
+						) {
+							state.page -= 1
+						}
 						if SpriteButton(
 							uiMan,
 							ArrowRightSprite,
 							ArrowRightPressedSprite,
 							slotSize / 2,
 							"invcraft_next",
-						) {}
+							disabled = page == lastPage,
+						) {
+							state.page += 1
+						}
 					}
 				}
 			}

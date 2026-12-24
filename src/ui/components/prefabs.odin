@@ -183,8 +183,8 @@ SpriteButton :: proc(
 		{size = {{.FIXED, size}, {.FIXED, size}}},
 	)
 	if open {
-		iconSprite := response.active || disabled ? pressedSprite : sprite
-		tint := response.hovered && !response.active ? core.HALF_BLACK : rl.WHITE
+		iconSprite := response.active && !disabled ? pressedSprite : sprite
+		tint := (response.hovered && !response.active) || disabled ? core.HALF_BLACK : rl.WHITE
 
 		if ui.Box(
 			uiMan,
