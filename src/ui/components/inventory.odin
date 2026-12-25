@@ -242,3 +242,15 @@ InventoryCrafting :: proc(
 
 	return nil
 }
+
+MouseItem :: proc(uiMan: ^ui.UiManager, repo: ^repository.Repository, item: core.Item) {
+	if ui.Root(
+		uiMan,
+		"mouseitm",
+		.MENU,
+		ui.Follow{pos = uiMan.mouse[.SCREEN], pivot = core.CC, offset = {0, 2}},
+		topmost = true,
+	) {
+		Item(uiMan, repo, item, "mouseitm")
+	}
+}

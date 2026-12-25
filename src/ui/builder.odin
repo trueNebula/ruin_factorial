@@ -10,6 +10,7 @@ Root :: proc(
 	layer: Layer,
 	attach: Attach,
 	opts: BoxOpts = {},
+	topmost: bool = false,
 ) -> bool {
 	core.Scope("ui.builder.Root")
 
@@ -20,6 +21,7 @@ Root :: proc(
 	node.layer = layer
 	node.space = .SCREEN // TODO: support .WORLD
 	node.attach = attach
+	if topmost do node.depth = 9999
 
 	return true
 }
@@ -31,6 +33,7 @@ endRoot :: proc(
 	layer: Layer,
 	attach: Attach,
 	opts: BoxOpts,
+	topmost: bool,
 	open: bool,
 ) {
 	if open {

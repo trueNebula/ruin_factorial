@@ -76,6 +76,10 @@ buildGameUi :: proc(engine: ^Engine) {
 				mouseButton.(core.MouseButton) == .RIGHT,
 			)
 		}
+
+		if !core.IsNone(mouseItem.id) {
+			components.MouseItem(engine.uiManager, engine.repo, cast(core.Item)mouseItem^)
+		}
 	case .STORAGE:
 		storageInput, storageErr := ecs.GetComponentForEntity(
 			engine.world,
