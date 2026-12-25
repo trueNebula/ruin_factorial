@@ -18,6 +18,7 @@ Tile :: struct {
 TileRepo :: map[core.TileId]Tile
 Layer :: [core.ChunkSize]core.TileId
 BlockLayer :: [core.ChunkSize]Block
+DataLayer :: [core.ChunkSize]u8
 
 Block :: struct {
 	entity: u32,
@@ -27,6 +28,7 @@ Block :: struct {
 
 Chunk :: struct {
 	x, y:    int,
+	height:  DataLayer,
 	base:    Layer,
 	overlay: Layer,
 	blocks:  BlockLayer,
