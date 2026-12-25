@@ -211,9 +211,9 @@ InventoryCrafting :: proc(
 				"invcraft_bot",
 				{
 					layout = .ROW,
-					background = ui.FlatBackground{fill = {0, 255, 0, 255}},
-					size = {{.GROW, 1}, {.FIXED, invCraftBotHeight}},
-					align = .CENTER,
+					// background = ui.FlatBackground{fill = {0, 255, 0, 255}},
+					size   = {{.GROW, 1}, {.FIXED, invCraftBotHeight}},
+					align  = .CENTER,
 				},
 			) {
 				if selectedIdx != -1 {
