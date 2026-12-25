@@ -188,3 +188,9 @@ Recipe :: struct {
 	source:   RecipeSource,
 	duration: f32,
 }
+
+InventoryError :: enum {
+	NONE,
+	NOT_ENOUGH,
+	INVENTORY_FULL,
+}

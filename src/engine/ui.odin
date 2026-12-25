@@ -2,6 +2,7 @@ package engine
 
 import "src:core"
 import "src:ecs"
+import "src:log"
 import "src:player"
 import "src:repository"
 import "src:scene"
@@ -45,12 +46,21 @@ buildGameUi :: proc(engine: ^Engine) {
 		components.Hotbar(engine.uiManager, engine.repo, {slots = slots})
 	case .INVENTORY:
 		inventoryRecipes := repository.GetRecipesBySource(engine.repo, .INVENTORY)
-		components.InventoryCrafting(
+		if recipe := components.InventoryCrafting(
 			engine.uiManager,
 			engine.repo,
 			engine.textureManager,
 			{recipes = inventoryRecipes},
-		)
+		); recipe != nil {
+			// TODO: add toast notification for these
+			switch player.Craft(inventory, recipe) {
+			case .NONE:
+			case .NOT_ENOUGH:
+				log.Debug("Not enough")
+			case .INVENTORY_FULL:
+				log.Debug("Full")
+			}
+		}
 
 		clickedSlotIdx, mouseButton := components.Inventory(
 			engine.uiManager,

@@ -2,6 +2,7 @@ package components
 
 import "core:fmt"
 import "src:core"
+import "src:player"
 import "src:repository"
 import "src:texture"
 import "src:ui"
@@ -111,7 +112,7 @@ InventoryCrafting :: proc(
 	repo: ^repository.Repository,
 	texMan: ^texture.TextureManager,
 	props: InventoryCraftingProps,
-) {
+) -> ^core.Recipe {
 	core.Scope("ui.InventoryCrafting")
 
 	// slotCnt := len(props.recipes)
@@ -228,7 +229,7 @@ InventoryCrafting :: proc(
 						}
 					}
 					if ConfirmButton(uiMan, "invcraft_confirm") {
-
+						return props.recipes[selectedIdx]
 					}
 				}
 			}
@@ -239,5 +240,5 @@ InventoryCrafting :: proc(
 		RecipeTooltip(uiMan, repo, texMan, hoveredRecipe)
 	}
 
-	return
+	return nil
 }

@@ -177,7 +177,7 @@ TryAddToInventory :: proc(world: ^ecs.World, playerId: u32, itemId: u32) -> bool
 		return false
 	}
 
-	result := tryAddItemToInventory(inventory, item^)
+	result := TryAddItem(inventory, item^)
 
 	if result {
 		log.Debug("Picked up item %+v! Inventory: %+v", item^, inventory^)

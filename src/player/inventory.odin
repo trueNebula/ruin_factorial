@@ -1,13 +1,13 @@
 package player
 
 import "core:fmt"
+import "core:slice"
 import "src:core"
 import "src:log"
 
 MAX_STACK_SIZE :: 9999
 
-@(private)
-tryAddItemToInventory :: proc(inventory: ^core.Inventory, item: core.Item) -> (added: bool) {
+TryAddItem :: proc(inventory: ^core.Inventory, item: core.Item) -> (added: bool) {
 	item := item
 	for &slot in inventory.slots {
 		if item.count == 0 do break
@@ -81,4 +81,58 @@ OnInventorySlotClicked :: proc(
 			}
 		}
 	}
+}
+
+HasEnough :: proc(inventory: ^core.Inventory, enoughOf: core.Item) -> bool {
+	enoughCnt := int(enoughOf.count)
+	for item in inventory.slots {
+		if enoughCnt <= 0 do return true
+		if item.id == enoughOf.id {
+			enoughCnt -= int(item.count)
+		}
+	}
+	return false
+}
+
+TryTakeItem :: proc(inventory: ^core.Inventory, toTake: core.Item) -> (ok: bool) {
+	takeCnt := int(toTake.count)
+	for &item in inventory.slots {
+		if item.id != toTake.id do continue
+
+		takeCnt -= int(item.count)
+		if item.count <= toTake.count {
+			item.count = 0
+			item.id = 0
+		} else {
+			item.count -= toTake.count
+		}
+
+		if takeCnt <= 0 do return true
+	}
+
+	return false
+}
+
+
+Craft :: proc(inventory: ^core.Inventory, recipe: ^core.Recipe) -> (err: core.InventoryError) {
+	invClone := slice.clone(inventory.slots)
+	for item in recipe.input {
+		if !HasEnough(inventory, item) {
+			delete(inventory.slots)
+			inventory.slots = invClone
+			return .NOT_ENOUGH
+		}
+		TryTakeItem(inventory, item)
+	}
+
+	for item in recipe.output {
+		if !TryAddItem(inventory, item) {
+			delete(inventory.slots)
+			inventory.slots = invClone
+			return .INVENTORY_FULL
+		}
+	}
+
+	delete(invClone)
+	return .NONE
 }
