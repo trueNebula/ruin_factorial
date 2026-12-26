@@ -24,7 +24,6 @@ Edge :: struct {
 
 TileRepo :: map[core.TileId]Tile
 Layer :: [core.ChunkSize]core.TileId
-EdgeLayter :: [core.ChunkSize][3]Edge
 BlockLayer :: [core.ChunkSize]Block
 DataLayer :: [core.ChunkSize]u8
 
@@ -35,11 +34,10 @@ Block :: struct {
 }
 
 Chunk :: struct {
-	x, y:    int,
-	height:  DataLayer,
-	base:    Layer,
-	overlay: EdgeLayter,
-	blocks:  BlockLayer,
+	x, y:   int,
+	height: DataLayer,
+	base:   Layer,
+	blocks: BlockLayer,
 }
 
 ChunkMap :: map[[2]int]Chunk
@@ -169,6 +167,7 @@ MaybeGenerateNewChunks :: proc(
 			chunk := generateChunk(tileMan, int(currChunkCoords.x), int(currChunkCoords.y))
 			tileMan.chunks[currChunkHash] = chunk
 			chunkPtr := &tileMan.chunks[currChunkHash]
+			// generateEdgesInChunk(tileMan, chunkPtr)
 			generateBlocksInChunk(tileMan, world, chunkPtr)
 		}
 	}
@@ -360,7 +359,7 @@ drawEdge :: proc(
 	dest: rl.Vector2,
 	tint: core.Tint,
 ) {
-	for edge in chunk.overlay[idx] {
+	for edge in getEdgesForTile(tileMan, chunk, idx) {
 		if edge.tile == .NONE do break
 		tileData := tileMan.tileRepo[edge.tile]
 		src := rl.Rectangle {

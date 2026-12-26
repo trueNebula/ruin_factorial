@@ -4,7 +4,6 @@ import "src:core"
 
 Event :: union {
 	GenerateBlocks,
-	GenerateEdges,
 	GenerateWorld,
 	ClearTilemap,
 	Collision,
@@ -14,7 +13,6 @@ Event :: union {
 
 GenerateWorld :: struct {}
 GenerateBlocks :: struct {}
-GenerateEdges :: struct {}
 ClearTilemap :: struct {}
 Collision :: struct {
 	self:          u32,

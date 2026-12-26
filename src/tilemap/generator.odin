@@ -304,18 +304,10 @@ PlaceBlock :: proc(
 	}
 }
 
-GenerateEdges :: proc(tileMan: ^TileManager) {
-	for _, &chunk in tileMan.chunks {
-		for idx in 0 ..< core.ChunkSize {
-			generateEdgeForTile(tileMan, &chunk, idx)
-		}
-	}
-}
-
-@(private)
-generateEdgeForTile :: proc(tileMan: ^TileManager, chunk: ^Chunk, idx: int) {
+getEdgesForTile :: proc(tileMan: ^TileManager, chunk: ^Chunk, idx: int) -> [3]Edge {
 	pos := Tile2World(idx, chunk.x, chunk.y)
 
+	edges: [3]Edge
 	cells: [4]core.TileId
 	priorities: [4]int
 	cells[0] = chunk.base[idx] // TL
@@ -328,11 +320,9 @@ generateEdgeForTile :: proc(tileMan: ^TileManager, chunk: ^Chunk, idx: int) {
 	priorities[2] = tileMan.tileRepo[cells[2]].priority
 	priorities[3] = tileMan.tileRepo[cells[3]].priority
 
-	chunk.overlay[idx] = {} // clear old edges
-
 	lowest := max(int)
 	for cell, i in cells {
-		if cell == .NONE do return
+		if cell == .NONE do return {}
 		priorities[i] = tileMan.tileRepo[cell].priority
 		lowest = min(lowest, priorities[i])
 	}
@@ -353,10 +343,12 @@ generateEdgeForTile :: proc(tileMan: ^TileManager, chunk: ^Chunk, idx: int) {
 			if p >= next do mask |= 8 >> uint(i)
 		}
 
-		chunk.overlay[idx][count] = Edge {
+		edges[count] = Edge {
 			tile = tile,
 			idx  = mask,
 		}
 		count += 1
 	}
+
+	return edges
 }
