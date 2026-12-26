@@ -57,6 +57,10 @@ CreateWorld :: proc() -> World {
 				meta.destructor = core.InventoryDestructor
 			}
 
+			if variantInfo.id == core.Animation {
+				meta.destructor = core.AnimationDestructor
+			}
+
 			world.meta[variantInfo.id] = meta
 		}
 	}

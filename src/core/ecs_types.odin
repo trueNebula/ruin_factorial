@@ -37,6 +37,12 @@ Animation :: struct {
 	timer:  f32,
 }
 
+AnimationDestructor :: proc(data: rawptr) {
+	animationPtr := cast(^Animation)data
+	delete(animationPtr.frames)
+	animationPtr.frames = nil
+}
+
 Camera :: struct {
 	camera: rl.Camera2D,
 }

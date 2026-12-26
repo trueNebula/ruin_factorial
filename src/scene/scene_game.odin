@@ -1,5 +1,6 @@
 package scene
 
+import "src:animation"
 import "src:ecs"
 import "src:event"
 import "src:item"
@@ -34,6 +35,7 @@ initGameScene :: proc(sceneMan: ^SceneManager) -> GameScene {
 	ecs.RegisterTickSystem(world, render.ApplyTintTween)
 	ecs.RegisterTickSystem(world, item.FloatItem)
 	ecs.RegisterTickSystem(world, item.ScatterItem)
+	ecs.RegisterTickSystem(world, animation.AnimationSystem)
 
 	return {}
 }

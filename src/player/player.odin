@@ -33,6 +33,18 @@ SetupPlayer :: proc(world: ^ecs.World, repo: ^repository.Repository) {
 		anchor = .CENTER,
 	}
 
+	animation := core.Animation {
+		frames = make([]core.AnimationFrame, 2),
+	}
+	animation.frames[0] = {
+		rect = {x = 0, y = 0, width = 16, height = 16},
+		duration = 0.5,
+	}
+	animation.frames[1] = {
+		rect = {x = 16, y = 0, width = 16, height = 16},
+		duration = 0.5,
+	}
+
 	player := MAIN_PLAYER_REF
 	velocity := core.Velocity{0, 0}
 
@@ -71,7 +83,18 @@ SetupPlayer :: proc(world: ^ecs.World, repo: ^repository.Repository) {
 
 	log.Debug("Added inventory component: %+v", inventory)
 
-	ecs.Add(world, transform, velocity, sprite, camera, player, inventory, mouseItem, collider)
+	ecs.Add(
+		world,
+		transform,
+		velocity,
+		sprite,
+		camera,
+		player,
+		inventory,
+		mouseItem,
+		collider,
+		animation,
+	)
 
 	log.Debug("Added player with transform %+v and sprite %+v", transform, sprite)
 }
