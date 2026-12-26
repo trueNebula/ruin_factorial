@@ -304,6 +304,7 @@ PlaceBlock :: proc(
 	}
 }
 
+@(private)
 getEdgesForTile :: proc(tileMan: ^TileManager, chunk: ^Chunk, idx: int) -> [3]Edge {
 	pos := Tile2World(idx, chunk.x, chunk.y)
 
@@ -314,11 +315,6 @@ getEdgesForTile :: proc(tileMan: ^TileManager, chunk: ^Chunk, idx: int) -> [3]Ed
 	cells[1], _ = GetTileNeighbor(tileMan, chunk, idx, 1, 0, pos) // TR
 	cells[2], _ = GetTileNeighbor(tileMan, chunk, idx, 0, 1, pos) // BL
 	cells[3], _ = GetTileNeighbor(tileMan, chunk, idx, 1, 1, pos) // BR
-
-	priorities[0] = tileMan.tileRepo[cells[0]].priority
-	priorities[1] = tileMan.tileRepo[cells[1]].priority
-	priorities[2] = tileMan.tileRepo[cells[2]].priority
-	priorities[3] = tileMan.tileRepo[cells[3]].priority
 
 	lowest := max(int)
 	for cell, i in cells {
@@ -331,13 +327,11 @@ getEdgesForTile :: proc(tileMan: ^TileManager, chunk: ^Chunk, idx: int) -> [3]Ed
 	count := 0
 	for {
 		next := max(int)
-		tile: core.TileId
 		for p, i in priorities {
-			if p > last && p < next do next, tile = p, cells[i]
+			if p > last && p < next do next = p
 		}
 		if next == max(int) do break
 		last = next
-
 
 		edge := Edge{}
 		mask := 0

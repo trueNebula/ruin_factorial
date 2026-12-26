@@ -372,32 +372,34 @@ drawEdge :: proc(
 	for edge in getEdgesForTile(tileMan, chunk, idx) {
 		if edge.idx == 0 do break
 
-		for tile, q in edge.tiles {
-			ground := tileMan.tileRepo[tile].rect
-			offset := rl.Vector2{f32(q % 2), f32(q / 2)} * half
+		t := edge.tiles
+		uniform := t[0] == t[1] && t[0] == t[2] && t[0] == t[3]
+		size := uniform ? f32(core.TileSize) : f32(half)
+		count := uniform ? 1 : 4
+
+		for q in 0 ..< count {
+			tile := edge.tiles[q]
 			tileData := tileMan.tileRepo[tile]
+			offset := rl.Vector2{f32(q % 2), f32(q / 2)} * half
 			maskRect := getEdgeMaskRectForTile(tile, edge.overWater)
 			src := rl.Rectangle {
 				maskRect.x + f32(edge.idx) * core.TileSize + offset.x,
 				maskRect.y + offset.y,
-				half,
-				half,
+				size,
+				size,
 			}
-			tint := rl.Color {
-				u8(tileData.rect.x / 16),
-				u8(tileData.rect.y / 16),
-				u8(tileData.rect.width / 16),
-				255,
-			}
+
+			ground := tileData.rect
+			tint := rl.Color{u8(ground.x / 16), u8(ground.y / 16), u8(ground.width / 16), 255}
 
 			append(
 				&renMan.edge,
 				render.DrawCommand {
-					texture = tileMan.tileRepo[tile].texture,
+					texture = tileData.texture,
 					src = src,
 					dest = dest + half + offset,
 					zoom = 1.0,
-					tint = {u8(ground.x / 16), u8(ground.y / 16), u8(ground.width / 16), 255},
+					tint = tint,
 				},
 			)
 		}
