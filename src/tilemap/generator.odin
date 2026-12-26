@@ -338,15 +338,26 @@ getEdgesForTile :: proc(tileMan: ^TileManager, chunk: ^Chunk, idx: int) -> [3]Ed
 		if next == max(int) do break
 		last = next
 
+
+		edge := Edge{}
 		mask := 0
 		for p, i in priorities {
 			if p >= next do mask |= 8 >> uint(i)
+			if p < next && cells[i] == .WATER do edge.overWater = true
 		}
 
-		edges[count] = Edge {
-			tile = tile,
-			idx  = mask,
+		edge.idx = mask
+
+		for q in 0 ..< 4 {
+			for j in ([4]int{q, q ~ 1, q ~ 2, q ~ 3}) {
+				if priorities[j] == next {
+					edge.tiles[q] = cells[j]
+					break
+				}
+			}
 		}
+
+		edges[count] = edge
 		count += 1
 	}
 

@@ -18,8 +18,9 @@ Tile :: struct {
 }
 
 Edge :: struct {
-	tile: core.TileId,
-	idx:  int,
+	tiles:     [4]core.TileId,
+	idx:       int,
+	overWater: bool,
 }
 
 TileRepo :: map[core.TileId]Tile
@@ -58,7 +59,7 @@ CreateRepo :: proc() -> TileRepo {
 		anchor = .TOP_LEFT,
 		useMask = true,
 		edgeRect = rl.Rectangle{x = 256, y = 288, width = 224, height = 16},
-		priority = 10,
+		priority = 15,
 	}
 
 	tileRepo[.SAND] = Tile {
@@ -90,7 +91,7 @@ CreateRepo :: proc() -> TileRepo {
 		texture = .TILE,
 		rect = rl.Rectangle{x = 64, y = 0, width = 16, height = 16},
 		anchor = .TOP_LEFT,
-		priority = 15,
+		priority = 5,
 	}
 
 	tileRepo[.STONE] = Tile {
@@ -350,6 +351,13 @@ EdgeMaskRect :: rl.Rectangle {
 	height = 16,
 }
 
+WaterEdgeMaskRect :: rl.Rectangle {
+	x      = 256,
+	y      = 288,
+	width  = 256,
+	height = 16,
+}
+
 @(private)
 drawEdge :: proc(
 	tileMan: ^TileManager,
@@ -359,31 +367,48 @@ drawEdge :: proc(
 	dest: rl.Vector2,
 	tint: core.Tint,
 ) {
-	for edge in getEdgesForTile(tileMan, chunk, idx) {
-		if edge.tile == .NONE do break
-		tileData := tileMan.tileRepo[edge.tile]
-		src := rl.Rectangle {
-			x      = EdgeMaskRect.x + f32(edge.idx) * core.TileSize,
-			y      = EdgeMaskRect.y,
-			width  = core.TileSize,
-			height = EdgeMaskRect.height,
-		}
-		tint := rl.Color {
-			u8(tileData.rect.x / 16),
-			u8(tileData.rect.y / 16),
-			u8(tileData.rect.width / 16),
-			255,
-		}
+	half :: core.TileSize / 2
 
-		append(
-			&renMan.edge,
-			render.DrawCommand {
-				texture = tileData.texture,
-				src = src,
-				dest = dest + core.TileSize / 2,
-				zoom = 1.0,
-				tint = tint,
-			},
-		)
+	for edge in getEdgesForTile(tileMan, chunk, idx) {
+		if edge.idx == 0 do break
+
+		for tile, q in edge.tiles {
+			ground := tileMan.tileRepo[tile].rect
+			offset := rl.Vector2{f32(q % 2), f32(q / 2)} * half
+			tileData := tileMan.tileRepo[tile]
+			maskRect := getEdgeMaskRectForTile(tile, edge.overWater)
+			src := rl.Rectangle {
+				maskRect.x + f32(edge.idx) * core.TileSize + offset.x,
+				maskRect.y + offset.y,
+				half,
+				half,
+			}
+			tint := rl.Color {
+				u8(tileData.rect.x / 16),
+				u8(tileData.rect.y / 16),
+				u8(tileData.rect.width / 16),
+				255,
+			}
+
+			append(
+				&renMan.edge,
+				render.DrawCommand {
+					texture = tileMan.tileRepo[tile].texture,
+					src = src,
+					dest = dest + half + offset,
+					zoom = 1.0,
+					tint = {u8(ground.x / 16), u8(ground.y / 16), u8(ground.width / 16), 255},
+				},
+			)
+		}
+	}
+}
+
+@(private)
+getEdgeMaskRectForTile :: proc(edge: core.TileId, overWater: bool) -> rl.Rectangle {
+	if overWater do return WaterEdgeMaskRect
+	#partial switch edge {
+	case:
+		return EdgeMaskRect
 	}
 }
