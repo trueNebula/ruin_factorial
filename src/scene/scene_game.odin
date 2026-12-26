@@ -28,6 +28,7 @@ initGameScene :: proc(sceneMan: ^SceneManager) -> GameScene {
 	t.LoadTexture(texMan, .UI, "ui/ui.png")
 
 	event.PushEvent(queue, event.GenerateWorld{})
+	event.PushEvent(queue, event.GenerateEdges{})
 	event.PushEvent(queue, event.GenerateBlocks{})
 
 	ecs.RegisterSetupSystem(world, player.SetupPlayer)

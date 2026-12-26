@@ -9,14 +9,22 @@ import "src:repository"
 import rl "vendor:raylib"
 
 Tile :: struct {
-	texture: core.Texture,
-	rect:    rl.Rectangle,
-	anchor:  core.Anchor,
-	useMask: bool,
+	texture:  core.Texture,
+	rect:     rl.Rectangle,
+	anchor:   core.Anchor,
+	useMask:  bool,
+	edgeRect: rl.Rectangle,
+	priority: int,
+}
+
+Edge :: struct {
+	tile: core.TileId,
+	idx:  int,
 }
 
 TileRepo :: map[core.TileId]Tile
 Layer :: [core.ChunkSize]core.TileId
+EdgeLayter :: [core.ChunkSize][3]Edge
 BlockLayer :: [core.ChunkSize]Block
 DataLayer :: [core.ChunkSize]u8
 
@@ -30,11 +38,11 @@ Chunk :: struct {
 	x, y:    int,
 	height:  DataLayer,
 	base:    Layer,
-	overlay: Layer,
+	overlay: EdgeLayter,
 	blocks:  BlockLayer,
 }
 
-ChunkMap :: map[string]Chunk
+ChunkMap :: map[[2]int]Chunk
 
 TileManager :: struct {
 	tileRepo: TileRepo,
@@ -51,6 +59,8 @@ CreateRepo :: proc() -> TileRepo {
 		rect = rl.Rectangle{x = 256, y = 32, width = 256, height = 256},
 		anchor = .TOP_LEFT,
 		useMask = true,
+		edgeRect = rl.Rectangle{x = 256, y = 288, width = 224, height = 16},
+		priority = 10,
 	}
 
 	tileRepo[.SAND] = Tile {
@@ -58,6 +68,8 @@ CreateRepo :: proc() -> TileRepo {
 		rect = rl.Rectangle{x = 512, y = 32, width = 256, height = 256},
 		anchor = .TOP_LEFT,
 		useMask = true,
+		edgeRect = rl.Rectangle{x = 512, y = 288, width = 224, height = 16},
+		priority = 5,
 	}
 
 	tileRepo[.GRASS] = Tile {
@@ -65,30 +77,36 @@ CreateRepo :: proc() -> TileRepo {
 		rect = rl.Rectangle{x = 0, y = 32, width = 256, height = 256},
 		anchor = .TOP_LEFT,
 		useMask = true,
+		edgeRect = rl.Rectangle{x = 0, y = 288, width = 224, height = 16},
+		priority = 20,
 	}
 
 	tileRepo[.WATER] = Tile {
 		texture = .TILE,
 		rect = rl.Rectangle{x = 0, y = 16, width = 16, height = 16},
 		anchor = .TOP_LEFT,
+		priority = 0,
 	}
 
 	tileRepo[.GRAVEL] = Tile {
 		texture = .TILE,
 		rect = rl.Rectangle{x = 64, y = 0, width = 16, height = 16},
 		anchor = .TOP_LEFT,
+		priority = 15,
 	}
 
 	tileRepo[.STONE] = Tile {
 		texture = .TILE,
 		rect = rl.Rectangle{x = 80, y = 0, width = 16, height = 16},
 		anchor = .TOP_LEFT,
+		priority = 25,
 	}
 
 	tileRepo[.SNOW] = Tile {
 		texture = .TILE,
 		rect = rl.Rectangle{x = 96, y = 0, width = 16, height = 16},
 		anchor = .TOP_LEFT,
+		priority = 30,
 	}
 	return tileRepo
 }
@@ -142,9 +160,8 @@ MaybeGenerateNewChunks :: proc(
 	for y in 0 ..< chunksCoveredVertical {
 		for x in 0 ..< chunksCoveredHorizontal {
 			currChunkCoords := chunkCoords + rl.Vector2{x, y}
-			currChunkHash := Coords2Hash(int(currChunkCoords.x), int(currChunkCoords.y))
+			currChunkHash := [2]int{int(currChunkCoords.x), int(currChunkCoords.y)}
 			if _, ok := tileMan.chunks[currChunkHash]; ok {
-				delete(currChunkHash)
 				// chunk exists, skip
 				continue
 			}
@@ -160,7 +177,6 @@ MaybeGenerateNewChunks :: proc(
 ClearChunks :: proc(tileMan: ^TileManager) {
 	for hash, chunk in tileMan.chunks {
 		delete_key(&tileMan.chunks, hash)
-		delete(hash)
 	}
 	clear_map(&tileMan.chunks)
 }
@@ -169,7 +185,6 @@ Shutdown :: proc(tileMan: ^TileManager) {
 	delete(tileMan.tileRepo)
 	for hash, chunk in tileMan.chunks {
 		delete_key(&tileMan.chunks, hash)
-		delete(hash)
 	}
 
 	delete(tileMan.chunks)
@@ -323,6 +338,53 @@ drawTile :: proc(
 			/*zoom=*/
 			1.0,
 			tint,
+		)
+
+		drawEdge(tileMan, renMan, chunk, idx, dest, tint)
+	}
+}
+
+EdgeMaskRect :: rl.Rectangle {
+	x      = 0,
+	y      = 288,
+	width  = 256,
+	height = 16,
+}
+
+@(private)
+drawEdge :: proc(
+	tileMan: ^TileManager,
+	renMan: ^render.RenderManager,
+	chunk: ^Chunk,
+	idx: int,
+	dest: rl.Vector2,
+	tint: core.Tint,
+) {
+	for edge in chunk.overlay[idx] {
+		if edge.tile == .NONE do break
+		tileData := tileMan.tileRepo[edge.tile]
+		src := rl.Rectangle {
+			x      = EdgeMaskRect.x + f32(edge.idx) * core.TileSize,
+			y      = EdgeMaskRect.y,
+			width  = core.TileSize,
+			height = EdgeMaskRect.height,
+		}
+		tint := rl.Color {
+			u8(tileData.rect.x / 16),
+			u8(tileData.rect.y / 16),
+			u8(tileData.rect.width / 16),
+			255,
+		}
+
+		append(
+			&renMan.edge,
+			render.DrawCommand {
+				texture = tileData.texture,
+				src = src,
+				dest = dest + core.TileSize / 2,
+				zoom = 1.0,
+				tint = tint,
+			},
 		)
 	}
 }

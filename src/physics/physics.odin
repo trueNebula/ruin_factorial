@@ -27,7 +27,7 @@ MovementSystem :: proc(world: ^ecs.World, tileMan: ^tilemap.TileManager) {
 		if !noCollider {
 			for y in -3 ..= 3 {
 				for x in -3 ..= 3 {
-					_, block := tilemap.GetTileOffsetFromWorldPos(tileMan, pos, x, y)
+					_, block, _ := tilemap.GetTileOffsetFromWorldPos(tileMan, pos, x, y)
 					if block == nil || block.entity == 0 do continue
 
 					blockTransform, tErr := ecs.GetComponentForEntity(

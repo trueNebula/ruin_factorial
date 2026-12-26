@@ -140,8 +140,7 @@ Tile2World :: #force_inline proc(idx: int, chunkX, chunkY: int) -> rl.Vector2 {
 
 GetChunkAtScreenPos :: #force_inline proc(tileMan: ^TileManager, pos: rl.Vector2) -> ^Chunk {
 	worldPos := Screen2World(pos)
-	hash := Coords2Hash(int(worldPos.x), int(worldPos.y))
-	defer delete(hash)
+	hash := [2]int{int(worldPos.x), int(worldPos.y)}
 	if chunk, ok := &tileMan.chunks[hash]; ok {
 		return chunk
 	}
@@ -152,8 +151,7 @@ GetChunkAtScreenPos :: #force_inline proc(tileMan: ^TileManager, pos: rl.Vector2
 }
 
 GetChunkAtWorldPos :: #force_inline proc(tileMan: ^TileManager, pos: rl.Vector2) -> ^Chunk {
-	hash := Coords2Hash(int(pos.x), int(pos.y))
-	defer delete(hash)
+	hash := [2]int{int(pos.x), int(pos.y)}
 	if chunk, ok := &tileMan.chunks[hash]; ok {
 		return chunk
 	}
@@ -164,8 +162,7 @@ GetChunkAtWorldPos :: #force_inline proc(tileMan: ^TileManager, pos: rl.Vector2)
 }
 
 GetChunkAtPos :: #force_inline proc(tileMan: ^TileManager, pos: rl.Vector2) -> ^Chunk {
-	hash := Coords2Hash(int(pos.x), int(pos.y))
-	defer delete(hash)
+	hash := [2]int{int(pos.x), int(pos.y)}
 	if chunk, ok := &tileMan.chunks[hash]; ok {
 		return chunk
 	}
@@ -234,6 +231,7 @@ GetTileOffsetFromWorldPos :: proc(
 ) -> (
 	core.TileId,
 	^Block,
+	u8,
 ) {
 	tileX := int(math.floor(pos.x / core.TileSize)) + x
 	tileY := int(math.floor(pos.y / core.TileSize)) + y
@@ -242,13 +240,35 @@ GetTileOffsetFromWorldPos :: proc(
 	chunkY := int(math.floor(f32(tileY) / core.ChunkLenght))
 
 	chunk := GetChunkAtPos(tileMan, {f32(chunkX), f32(chunkY)})
-	if chunk == nil do return .NONE, nil
+	if chunk == nil do return .NONE, nil, 0
 
 	idx :=
 		(tileX - chunkX * core.ChunkLenght) +
 		(tileY - chunkY * core.ChunkLenght) * core.ChunkLenght
 
-	return chunk.base[idx], &chunk.blocks[idx]
+	return chunk.base[idx], &chunk.blocks[idx], chunk.height[idx]
+}
+
+GetTileNeighbor :: proc(
+	tileMan: ^TileManager,
+	chunk: ^Chunk,
+	idx: int,
+	dx, dy: int,
+	pos: rl.Vector2,
+) -> (
+	core.TileId,
+	u8,
+) {
+	x := idx % core.ChunkLenght + dx
+	y := idx / core.ChunkLenght + dy
+
+	if x >= 0 && x < core.ChunkLenght && y >= 0 && y < core.ChunkLenght {
+		n := y * core.ChunkLenght + x
+		return chunk.base[n], chunk.height[n]
+	}
+
+	id, _, h := GetTileOffsetFromWorldPos(tileMan, pos, dx, dy)
+	return id, h
 }
 
 GetMultiTileCenter :: proc(pos: rl.Vector2, def: ^repository.BlockDef) -> rl.Vector2 {

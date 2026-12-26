@@ -36,7 +36,7 @@ TilemapClickSystem :: proc(
 		def := repository.Get(&repo.blocks, block.id)
 		blockPos := Screen2World(pos) * core.TileSize
 		if block.offset != {} {
-			_, ogBlock := GetTileOffsetFromWorldPos(
+			_, ogBlock, _ := GetTileOffsetFromWorldPos(
 				tileMan,
 				blockPos,
 				-block.offset.x,
@@ -58,7 +58,12 @@ TilemapClickSystem :: proc(
 			block^ = {}
 
 			for offset in def.tiles {
-				_, offsetBlock := GetTileOffsetFromWorldPos(tileMan, worldPos, offset.x, offset.y)
+				_, offsetBlock, _ := GetTileOffsetFromWorldPos(
+					tileMan,
+					worldPos,
+					offset.x,
+					offset.y,
+				)
 				offsetBlock^ = {}
 			}
 			return

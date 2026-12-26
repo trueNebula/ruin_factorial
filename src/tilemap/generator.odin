@@ -90,7 +90,7 @@ GenerateWorld :: proc(tileMan: ^TileManager, rng: runtime.Random_Generator) {
 
 	for chunkY in -(worldLength / 2) ..= (worldLength / 2) {
 		for chunkX in -(worldLength / 2) ..= (worldLength / 2) {
-			hash := Coords2Hash(chunkX, chunkY)
+			hash := [2]int{chunkX, chunkY}
 			chunk := generateChunk(tileMan, chunkX, chunkY)
 			tileMan.chunks[hash] = chunk
 		}
@@ -113,15 +113,23 @@ generateChunk :: proc(tileMan: ^TileManager, x, y: int) -> Chunk {
 	for tileIdx in 0 ..< core.ChunkSize {
 		tileX := tileIdx % core.ChunkLenght
 		tileY := tileIdx / core.ChunkLenght
-		tile := generateTile(tileMan, tileX, tileY, x, y)
+		tile, height := generateTile(tileMan, tileX, tileY, x, y)
 		chunk.base[tileIdx] = tile
+		chunk.height[tileIdx] = height
 	}
 
 	return chunk
 }
 
 @(private)
-generateTile :: proc(tileMan: ^TileManager, x, y: int, cX, cY: int) -> core.TileId {
+generateTile :: proc(
+	tileMan: ^TileManager,
+	x, y: int,
+	cX, cY: int,
+) -> (
+	tile: core.TileId,
+	height: u8,
+) {
 	seeds := tileMan.seeds
 
 	texX := x + cX * core.ChunkLenght
@@ -155,9 +163,10 @@ generateTile :: proc(tileMan: ^TileManager, x, y: int, cX, cY: int) -> core.Tile
 
 	warpedBiomeValue := biomeValue + (warp - 0.5) * WARP_STRENGTH
 	biome := getBiomeFromValue(warpedBiomeValue, &tileMan.biomes)
-	tile := getTileFromGradient(heightValue, &biome.gradient)
+	tile = getTileFromGradient(heightValue, &biome.gradient)
+	height = u8(heightValue * 255)
 
-	return tile
+	return tile, height
 }
 
 @(private)
@@ -193,7 +202,7 @@ CreateSeeds :: proc() -> Seeds {
 }
 
 GenerateBlocks :: proc(tileMan: ^TileManager, world: ^ecs.World) {
-	chk := &tileMan.chunks["0;0"]
+	chk := &tileMan.chunks[{0, 0}]
 	generateBlock(tileMan, world, chk, 4, true)
 
 	chest, _ := repository.Find(&tileMan.repo.blocks, "base:chest")
@@ -275,7 +284,7 @@ PlaceBlock :: proc(
 	}
 
 	for offset in def.tiles {
-		_, offsetBlock := GetTileOffsetFromWorldPos(tileMan, tilePos, offset.x, offset.y)
+		_, offsetBlock, _ := GetTileOffsetFromWorldPos(tileMan, tilePos, offset.x, offset.y)
 		if offsetBlock == nil {
 			neighborChunkX := chunk.x
 			neighborChunkY := chunk.y
@@ -284,13 +293,70 @@ PlaceBlock :: proc(
 			if offset.y > 0 do neighborChunkY += 1
 			if offset.y < 0 do neighborChunkY -= 1
 
-			hash := Coords2Hash(neighborChunkX, neighborChunkY)
+			hash := [2]int{neighborChunkX, neighborChunkY}
 			chunk := generateChunk(tileMan, neighborChunkX, neighborChunkY)
 			tileMan.chunks[hash] = chunk
-			_, offsetBlock = GetTileOffsetFromWorldPos(tileMan, tilePos, offset.x, offset.y)
+			_, offsetBlock, _ = GetTileOffsetFromWorldPos(tileMan, tilePos, offset.x, offset.y)
 		}
 		offsetBlock.entity = entity
 		offsetBlock.id = id
 		offsetBlock.offset = offset
+	}
+}
+
+GenerateEdges :: proc(tileMan: ^TileManager) {
+	for _, &chunk in tileMan.chunks {
+		for idx in 0 ..< core.ChunkSize {
+			generateEdgeForTile(tileMan, &chunk, idx)
+		}
+	}
+}
+
+@(private)
+generateEdgeForTile :: proc(tileMan: ^TileManager, chunk: ^Chunk, idx: int) {
+	pos := Tile2World(idx, chunk.x, chunk.y)
+
+	cells: [4]core.TileId
+	priorities: [4]int
+	cells[0] = chunk.base[idx] // TL
+	cells[1], _ = GetTileNeighbor(tileMan, chunk, idx, 1, 0, pos) // TR
+	cells[2], _ = GetTileNeighbor(tileMan, chunk, idx, 0, 1, pos) // BL
+	cells[3], _ = GetTileNeighbor(tileMan, chunk, idx, 1, 1, pos) // BR
+
+	priorities[0] = tileMan.tileRepo[cells[0]].priority
+	priorities[1] = tileMan.tileRepo[cells[1]].priority
+	priorities[2] = tileMan.tileRepo[cells[2]].priority
+	priorities[3] = tileMan.tileRepo[cells[3]].priority
+
+	chunk.overlay[idx] = {} // clear old edges
+
+	lowest := max(int)
+	for cell, i in cells {
+		if cell == .NONE do return
+		priorities[i] = tileMan.tileRepo[cell].priority
+		lowest = min(lowest, priorities[i])
+	}
+
+	last := lowest
+	count := 0
+	for {
+		next := max(int)
+		tile: core.TileId
+		for p, i in priorities {
+			if p > last && p < next do next, tile = p, cells[i]
+		}
+		if next == max(int) do break
+		last = next
+
+		mask := 0
+		for p, i in priorities {
+			if p >= next do mask |= 8 >> uint(i)
+		}
+
+		chunk.overlay[idx][count] = Edge {
+			tile = tile,
+			idx  = mask,
+		}
+		count += 1
 	}
 }

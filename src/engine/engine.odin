@@ -331,6 +331,8 @@ processEvents :: proc(engine: ^Engine) {
 			tilemap.ClearChunks(engine.tileManager)
 		case event.GenerateBlocks:
 			tilemap.GenerateBlocks(engine.tileManager, engine.world)
+		case event.GenerateEdges:
+			tilemap.GenerateEdges(engine.tileManager)
 		case event.Collision:
 			collision.RouteCollision(variant, engine.queue)
 		case event.Pickup:

@@ -24,21 +24,34 @@ ShapeDrawCommand :: struct {
 }
 
 RenderManager :: struct {
-	tile:     [dynamic]DrawCommand,
-	shadow:   [dynamic]DrawCommand,
-	object:   [dynamic]DrawCommand,
-	debug:    [dynamic]ShapeDrawCommand,
-	uiSprite: [dynamic]DrawCommand,
+	tile:       [dynamic]DrawCommand,
+	edge:       [dynamic]DrawCommand,
+	shadow:     [dynamic]DrawCommand,
+	object:     [dynamic]DrawCommand,
+	debug:      [dynamic]ShapeDrawCommand,
+	uiSprite:   [dynamic]DrawCommand,
+	edgeShader: rl.Shader,
 }
 
 MakeRenderManager :: proc() -> RenderManager {
 	tile := make([dynamic]DrawCommand)
+	edge := make([dynamic]DrawCommand)
 	shadow := make([dynamic]DrawCommand)
 	object := make([dynamic]DrawCommand)
 	debug := make([dynamic]ShapeDrawCommand)
 	uiSprite := make([dynamic]DrawCommand)
 
-	return {tile = tile, shadow = shadow, object = object, debug = debug, uiSprite = uiSprite}
+	edgeShader := rl.LoadShader("assets/shaders/edge.vs", "assets/shaders/edge.fs")
+
+	return {
+		tile = tile,
+		edge = edge,
+		shadow = shadow,
+		object = object,
+		debug = debug,
+		uiSprite = uiSprite,
+		edgeShader = edgeShader,
+	}
 }
 
 Flush :: proc(renMan: ^RenderManager, texMan: ^texture.TextureManager) {
@@ -64,6 +77,29 @@ Flush :: proc(renMan: ^RenderManager, texMan: ^texture.TextureManager) {
 			cmd.tint,
 		)
 	}
+
+	rl.BeginShaderMode(renMan.edgeShader)
+	for cmd in renMan.edge {
+		texData, err := texture.GetTexture(texMan, cmd.texture)
+
+		if (err) {
+			log.Err("Unable to get texture with ID %s. Unloaded?", cmd.texture, panic = false)
+			continue
+		}
+
+		destRect := core.MakeRect(cmd.dest, core.GetSize(cmd.src) * cmd.zoom)
+		rl.DrawTexturePro(
+			texData,
+			cmd.src,
+			destRect,
+			/*origin=*/
+			{0, 0},
+			/*rotation=*/
+			0,
+			cmd.tint,
+		)
+	}
+	rl.EndShaderMode()
 
 	for cmd in renMan.shadow {
 		texData, err := texture.GetTexture(texMan, cmd.texture)
@@ -128,15 +164,19 @@ Flush :: proc(renMan: ^RenderManager, texMan: ^texture.TextureManager) {
 	}
 
 	clear(&renMan.tile)
+	clear(&renMan.edge)
 	clear(&renMan.object)
 	clear(&renMan.debug)
 }
 
 Shutdown :: proc(renMan: ^RenderManager) {
 	delete(renMan.tile)
+	delete(renMan.edge)
 	delete(renMan.object)
 	delete(renMan.debug)
 	delete(renMan.uiSprite)
+
+	rl.UnloadShader(renMan.edgeShader)
 }
 
 @(private)
